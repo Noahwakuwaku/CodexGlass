@@ -1,4 +1,14 @@
-# Codex Glass v0.1.7
+# Codex Glass v0.1.8
+
+- 输入框玻璃底覆盖编辑区与操作栏，保留客户端原有的单行和多行圆角。兼容稍后加载的工具栏。
+- 更新中英文说明，增加 Wallpaper Engine 视频主题预览和工坊项目类型说明。
+- 从 v0.1.7 升级时，请关闭旧管理器，在新版中重新应用一次主题。
+
+### English
+
+The composer background now includes the toolbar and respects native corner radii. The updated guide shows how to use Wallpaper Engine video projects as Codex themes. Close the previous manager and reapply your theme once after updating.
+
+## Codex Glass v0.1.7
 
 - Windows x64 单文件版自带 .NET 10 运行时，下载后可直接打开。新增运行时声明和 SHA-256 校验文件。
 - 图片和视频支持自动、铺满、完整、原大四种模式。按壁纸保存构图，窗口缩放时重新适配。

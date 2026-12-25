@@ -110,7 +110,7 @@ const tick=()=>new Promise(r=>setImmediate(r));
  console.log('PASS debounced live sync, mode switch, detached theme stops sync, no automatic launch');
  const install=ctx.installGlass, plan={id:'art2',look:{shade:30,glass:20,x:50,y:50}};
  let removedOld=false;
- ctx.__codexGlassLocalV1={id:'art2',revision:6,live:()=>true,remove:()=>{removedOld=true}};
+ ctx.__codexGlassLocalV1={id:'art2',revision:7,live:()=>true,remove:()=>{removedOld=true}};
  assert.equal(await install(plan,null),'ok');
  assert(removedOld,'reapplying replaces the previous revision, even with the same wallpaper');
  const original=ctx.__codexGlassLocalV1.element;

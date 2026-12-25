@@ -4,7 +4,7 @@
 
 On Windows x64 use PowerShell 7, the .NET 10 SDK, Node.js 20+ and a connection to NuGet.org. Run `./packaging/release.ps1` from the repository root. The script downloads the Windows runtime packs, publishes a compressed self-contained executable, runs its offline checks, and generates an HTML preview, runtime notices and SHA-256 sums in `out/release-<version>/`. The additional `-NoRestore` switch reuses a matching local restore. Publishing to GitHub is a separate step.
 
-Run `node source/tests/screenshots.cjs` with Playwright and Chromium to recreate the four README screenshots from the simulated manager and built-in artwork.
+Run `node source/tests/screenshots.cjs` with Playwright and Chromium to recreate the README previews. The test records a short WebM from the built-in artwork and loads it through a simulated Workshop entry. No personal wallpapers or account data are used.
 
 ## Windows x64
 
@@ -33,6 +33,8 @@ node source/make-preview.cjs CodexGlass-Preview.html
 ```
 
 The optional browser tests require Playwright and Chromium. Set CHROME to an installed Chromium executable if needed. Run `node source/tests/reading.cjs` for nested composers and message backgrounds, `node source/tests/browser.cjs` for the manager with a simulated local service and `node source/tests/fit.cjs` for generated offline HTML, image and video fitting, resize and cleanup. These tests use isolated fixtures. The separate render.py suite uses PyQt5 and PyQtWebEngine.
+
+Run `node source/tests/composer.cjs` to check toolbar coverage and multiline layout at three widths. With `COMPARE_017=1` and the v0.1.7 tag available, it also captures the previous behavior and the in-place upgrade in `out/`.
 
 ## Optional legacy first-run MSI
 

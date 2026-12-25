@@ -88,11 +88,11 @@ class Program {
             last=Environment.TickCount64;
             await next();
         });
-        var title="Codex Glass 0.1.7 · "+Guid.NewGuid().ToString("N")[..8];
+        var title="Codex Glass 0.1.8 · "+Guid.NewGuid().ToString("N")[..8];
         string[] ui={"index.html","app.css","app.js","glass.js","art.js"};
         foreach(var file in ui){
             var content=Assets.Read(file);
-            if(file=="index.html")content=content.Replace("Codex Glass 0.1.7</title>",title+"</title>");
+            if(file=="index.html")content=content.Replace("Codex Glass 0.1.8</title>",title+"</title>");
             app.MapGet(key+"/"+(file=="index.html"?"":file),()=>Results.Text(content,file.EndsWith(".css")?"text/css":file.EndsWith(".js")?"text/javascript":"text/html",Encoding.UTF8));
         }
         app.MapGet(key+"/alive",()=>Results.Json(new{connected=bridge.Alive,active=bridge.Active}));

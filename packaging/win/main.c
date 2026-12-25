@@ -69,7 +69,7 @@ SHELL(int,SHGetFolderPathW,(H,int,H,U,W*));
 #define CAP 4096
 #define BAD ((H)(I)-1)
 #define NO_CONSOLE 0x08000000u
-#define APP L"App017\\"
+#define APP L"App018\\"
 #define EXE APP L"CodexGlass.exe"
 #define LOG APP L"FirstRun.log"
 #define READY APP L"ready.txt"
@@ -119,7 +119,7 @@ static void show(int n){
   H self=GetModuleHandleW(0);
   dpi=(int)GetDpiForSystem();if(dpi<96)dpi=96;
   icon=LoadIconW(self,(S)1);
-  Class c={0,events,0,0,self,icon,LoadCursorW(0,(S)32512),0,0,L"CodexGlassFirstRun017"};
+  Class c={0,events,0,0,self,icon,LoadCursorW(0,(S)32512),0,0,L"CodexGlassFirstRun018"};
   RegisterClassW(&c);
   int w=px(438),h=px(132);
   progress=CreateWindowExW(0x40000,c.name,NAME,0x80000000u,(GetSystemMetrics(0)-w)/2,(GetSystemMetrics(1)-h)/2,w,h,0,0,self,0);
@@ -162,7 +162,7 @@ static int getMajor(const char *data,U n){
 }
 static int prepare(void){
  if(!sdk())return 1;
- if(!CreateDirectoryW(L"App017",0)&&GetLastError()!=183)return 2;
+ if(!CreateDirectoryW(L"App018",0)&&GetLastError()!=183)return 2;
  Attr a={sizeof(a),0,1};
  input=CreateFileW(L"NUL",0x80000000u,3,&a,3,0x80,0);
  logfile=CreateFileW(logs,0xc0000000u,1,&a,2,0x80,0);
@@ -179,9 +179,9 @@ static int prepare(void){
  int major=getMajor(data,n);if(!major)return 1;
  W digits[3]={0};if(major>=10){digits[0]='0'+major/10;digits[1]='0'+major%10;}else digits[0]='0'+major;
  n=GetTempPathW(CAP,tmp);
- if(!n||n>=CAP||!join(work,tmp,L"CodexGlass-Build-017\\"))return 2;
+ if(!n||n>=CAP||!join(work,tmp,L"CodexGlass-Build-018\\"))return 2;
  show(1);
- if(!join(args,L"publish source\\Glass.csproj -c Release -o App017 --configfile source\\NuGet.Config -p:GlassMajor=",digits)||
+ if(!join(args,L"publish source\\Glass.csproj -c Release -o App018 --configfile source\\NuGet.Config -p:GlassMajor=",digits)||
    !add(args,L" -p:UseSharedCompilation=false -p:DebugType=None \"-p:BaseIntermediateOutputPath=")||
    !add(args,work)||!add(args,L"obj/\" \"-p:BaseOutputPath=")||!add(args,work)||!add(args,L"bin/\""))return 2;
  if(!run(dotnet,args,1)||!exists(EXE)||!exists(APP L"Glass.ico"))return 3;
@@ -189,7 +189,7 @@ static int prepare(void){
  if(!run(dotnet,APP L"CodexGlass.dll --self-test",1))return 4;
  H flag=CreateFileW(READY,0x40000000u,0,0,2,0x80,0);
  if(flag==BAD)return 2;
- WriteFile(flag,"0.1.7",5,&n,0);CloseHandle(flag);
+ WriteFile(flag,"0.1.8",5,&n,0);CloseHandle(flag);
  return ready()?0:3;
 }
 static int launch(void){
@@ -198,9 +198,9 @@ static int launch(void){
  if(!n||n>=CAP)return 5;
  while(n&&root[n-1]!='\\')n--;
  root[n]=0;
- if(!n||!SetCurrentDirectoryW(root)||!join(app,root,L"App017")||!join(exe,root,EXE)||!join(logs,root,LOG))return 5;
+ if(!n||!SetCurrentDirectoryW(root)||!join(app,root,L"App018")||!join(exe,root,EXE)||!join(logs,root,LOG))return 5;
  if(!ready()){
-  H mutex=CreateMutexW(0,0,L"Local\\CodexGlassFirstRun017");
+  H mutex=CreateMutexW(0,0,L"Local\\CodexGlassFirstRun018");
   if(!mutex)return 5;
   if(GetLastError()==183){CloseHandle(mutex);return 6;}
   show(0);

@@ -1,45 +1,54 @@
-<p align="center"><img src="docs/images/logo.png" width="72" alt="Codex Glass"></p>
-<h1 align="center">Codex Glass</h1>
-<p align="center">Adaptive wallpaper and frosted glass for Codex on Windows. Local images, video and Wallpaper Engine previews.</p>
-<p align="center">
-  <a href="https://github.com/Noahwakuwaku/CodexGlass/releases/download/v0.1.7/CodexGlass-0.1.7-win-x64.exe"><strong>Download for Windows x64</strong></a> ·
-  <a href="https://github.com/Noahwakuwaku/CodexGlass/releases/download/v0.1.7/CodexGlass-Preview-0.1.7.html">Offline demo</a> ·
-  <a href="https://github.com/Noahwakuwaku/CodexGlass/releases/latest">Releases</a> ·
-  <a href="README.md">简体中文</a>
-</p>
+# Codex Glass · Theme editor for Codex
 
-![Studio with a clear dusk wallpaper, a translucent sidebar and independent glass controls](docs/images/studio.png)
+**Use Wallpaper Engine video wallpapers as animated themes in Codex for Windows.**
 
-Open a new chat to see the landscape. Start typing or open a conversation and the background softens. Clear the unsent draft and the view returns. Turn off 阅读模式 to use a fixed blur.
+Pick a downloaded Steam Workshop wallpaper, adjust the transparency of the sidebar and composer, then apply the theme to Codex. Reading mode softens the background when you start typing or open a conversation, keeping text and code sharp.
 
-| Empty chat | Reading a conversation |
-| :---: | :---: |
-| ![Sharp wallpaper](docs/images/home.png) | ![Soft wallpaper with sharp text](docs/images/conversation.png) |
+**[Download for Windows x64](https://github.com/Noahwakuwaku/CodexGlass/releases/download/v0.1.8/CodexGlass-0.1.8-win-x64.exe)** · [Offline demo](https://github.com/Noahwakuwaku/CodexGlass/releases/download/v0.1.8/CodexGlass-Preview-0.1.8.html) · [Release notes](https://github.com/Noahwakuwaku/CodexGlass/releases/latest) · [简体中文](README.md)
 
-Screenshots use built-in artwork and simulated messages. The interface is in Simplified Chinese. Actual client layouts vary by version.
+![Wallpaper Engine video theme in Codex Glass](https://cdn.jsdelivr.net/gh/Noahwakuwaku/CodexGlass@v0.1.8/docs/images/workshop.webp)
 
-## Try it
+*Studio preview using an original video and a simulated Workshop project. [View the image separately](docs/images/workshop.webp).*
 
-- **Preview only** — Open the downloaded HTML in Chrome or Edge. Switch between 首页, 对话 and 纯壁纸. The demo runs locally without connecting to the desktop client. Imported files last until the page closes.
-- **Windows x64** — Run the standalone EXE. The .NET runtime is bundled. The file is unsigned, so Windows may show an unknown publisher warning. Check the [SHA-256 sums](https://github.com/Noahwakuwaku/CodexGlass/releases/download/v0.1.7/SHA256SUMS.txt) before running it.
+## Apply a Wallpaper Engine theme
 
-![Six original built-in landscapes in the library](docs/images/library.png)
-
-Add PNG, JPEG, WebP, MP4 or WebM files. Videos loop silently where supported. Wallpaper Engine Video projects use local video files. Scene and Web projects use covers only. Project scripts never run.
-
-Under 画面适配与位置, Auto shows the full image when filling the window would crop more than 25% of its area. Choose 铺满 to fill, 完整 to fit or 原大 to prevent upscaling. Each wallpaper remembers its settings. Paths, preferences and session metadata are stored under `%LOCALAPPDATA%\CodexGlass`.
-
-## Apply and restore
+1. Subscribe to a wallpaper in Steam Workshop and wait for it to download. Choose a **Video** project for motion.
+2. Run the portable EXE. Open 壁纸库 (Library), click 刷新 (Refresh) and choose a wallpaper from 视频 (Videos). Switch between 首页 (Home) and 对话 (Conversation) to preview both states.
+3. Save your work and fully exit the official client, including the tray process. Click 应用到 Codex (Apply), review the prompt and confirm. Keep the target workspace visible as it opens.
+4. Once 已同步 (Synced) appears, adjustments to the current theme sync automatically. Apply again when switching wallpapers or upgrading versions.
 
 > [!WARNING]
-> Live integration is experimental. Confirming a session starts the official client with a local debugging port. Other programs on the same machine could use it to read or control the client. Use only on a trusted personal device. **Fully quit the official client to close the port.** Restoring the appearance or closing the manager leaves the port open.
+> Applying a theme opens a local debugging port. Other programs on the computer could use it to read or control the official client. Use only on a trusted personal device. 还原外观 (Restore) removes the theme. **Fully quit the official client to close the port.**
 
-1. Choose a wallpaper, save your work and fully quit the official client, including the tray process.
-2. Click 应用到 Codex and review the prompt. Keep the intended workspace visible. Once 已同步 appears, adjustments to that wallpaper sync automatically.
-3. Apply again after changing wallpapers or upgrading. 还原外观 removes the temporary theme. Fully quit the official client, then reopen it normally.
+### Supported sources
 
-Only compatible Windows x64 Microsoft Store builds using ChatGPT.exe in the OpenAI.Codex package are targeted. Changes may also appear in Chat and Work within the same window. Tests cover offline fixtures and simulated pages. End-to-end testing with a live client is still pending.
+| Source | In Codex |
+| --- | --- |
+| Wallpaper Engine · Video | MP4 or WebM, muted and looped |
+| Wallpaper Engine · Scene / Web | Cover image only. No live scenes, interactions or scripts. Projects without a usable cover are skipped |
+| Local files | PNG, JPEG, WebP, MP4 and WebM |
+| Built-in themes | Six vector landscapes, no Wallpaper Engine required |
 
-[Build and test](docs/BUILD.md) · [Release notes](CHANGELOG.md) · [Report a problem](https://github.com/Noahwakuwaku/CodexGlass/issues)
+## Tune the theme for reading
 
-Please omit private conversations, session files, debugging addresses and media paths from reports. This independent project is unaffiliated with OpenAI and Wallpaper Engine.
+![Reading mode with a softer wallpaper and a translucent composer](https://cdn.jsdelivr.net/gh/Noahwakuwaku/CodexGlass@v0.1.8/docs/images/reading.webp)
+
+- **Reading mode** keeps empty chats clear and softens the background as you type or read. Turn it off to use a fixed blur.
+- **Glass controls** adjust sidebar and composer opacity separately. One continuous panel surrounds the editor and its controls.
+- **Framing** lets you fit the entire image or fill the window and reposition the crop. Each wallpaper remembers its own settings.
+
+<details>
+<summary>Requirements and troubleshooting</summary>
+
+- The Windows x64 EXE includes the .NET runtime. The app is unsigned. Windows may show an unknown publisher warning. [Verify SHA-256](https://github.com/Noahwakuwaku/CodexGlass/releases/download/v0.1.8/SHA256SUMS.txt)
+- Desktop integration is experimental. Only compatible Microsoft Store versions of the unified `OpenAI.Codex` package are supported. The theme can also appear in Chat and Work. Client updates may change the layout.
+- Open the offline HTML in Chrome or Edge to preview built-in and manually selected files. Steam discovery and desktop integration require the EXE. The interface is in Simplified Chinese.
+- For slower devices try a static image and set 毛玻璃模糊 to 0 px. Video support depends on the host decoder.
+- W04 means the main window is hidden. For W06, focus the desired workspace. For W07, open a Codex conversation. Omit private messages, file paths and debugging addresses from reports.
+- Preferences, imported paths and session metadata are stored in `%LOCALAPPDATA%\CodexGlass`.
+
+</details>
+
+[Build and test](docs/BUILD.md) · [Report an issue](https://github.com/Noahwakuwaku/CodexGlass/issues)
+
+Independent project, unaffiliated with OpenAI or Wallpaper Engine.

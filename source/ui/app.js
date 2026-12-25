@@ -251,7 +251,7 @@ async function load(op='library'){
  }catch(e){dialog('读取素材失败',e.message)}
 }
 $('refresh').onclick=()=>load('refresh');$('add').onclick=$('import').onclick=()=>load('pick');
-$('about').onclick=$('connection').onclick=()=>dialog('使用说明 · 0.1.7','从壁纸库选择素材。用 ← → 切换壁纸，Esc 退出放大。工作台模拟深色界面，建议客户端也使用深色主题。阅读模式让空白新对话保持清晰，输入或阅读时模糊。应用一次后，当前壁纸的参数会自动同步。完全退出客户端后需重新应用。\n\n点击「应用到 Codex」前，请先保存工作并完全退出官方客户端。确认后将以本机调试模式打开 ChatGPT，主题作用于当前主窗口，切换 Chat 或 Work 也可能可见。\n\n管理器关闭后主题仍可播放。重新打开管理器可以还原外观。仅完全退出官方客户端才能关闭调试端口。下次从官方图标启动会恢复原样。');
+$('about').onclick=$('connection').onclick=()=>dialog('使用说明 · 0.1.8','从壁纸库选择素材。用 ← → 切换壁纸，Esc 退出放大。工作台模拟深色界面，建议客户端也使用深色主题。阅读模式让空白新对话保持清晰，输入或阅读时模糊。应用一次后，当前壁纸的参数会自动同步。完全退出客户端后需重新应用。\n\n点击「应用到 Codex」前，请先保存工作并完全退出官方客户端。确认后将以本机调试模式打开 ChatGPT，主题作用于当前主窗口，切换 Chat 或 Work 也可能可见。\n\n管理器关闭后主题仍可播放。重新打开管理器可以还原外观。仅完全退出官方客户端才能关闭调试端口。下次从官方图标启动会恢复原样。');
 async function apply(op='apply'){
  if(busy)return;
  if(broken){toast('请先选择能正常显示的素材');return}
@@ -274,7 +274,7 @@ async function apply(op='apply'){
 $('apply').onclick=()=>apply();
 $('restore').onclick=async()=>{detach();text('syncState','');try{await api('restore');active=null;updateStatus({connected:true,active:null});dialog('已还原外观','本机调试端口随官方客户端完全退出而关闭。')}catch(e){dialog('还原外观',e.message+'\n\n完全退出 ChatGPT 并从官方图标正常启动，也可恢复外观。')}};
 select(arts[0],false);load();
-if(document.title?.startsWith("Codex Glass 0.1.7 · "))setTimeout(()=>document.title="Codex Glass 0.1.7",6500);
+if(document.title?.startsWith("Codex Glass 0.1.8 · "))setTimeout(()=>document.title="Codex Glass 0.1.8",6500);
 setInterval(()=>fetch('alive').then(r=>r.json()).then(updateStatus).catch(()=>{text('saved','连接已断开，请重新打开')}),15000);
 window.addEventListener('pagehide',()=>{if(saveTimer)fetch('api/save',{method:'POST',headers:{'Content-Type':'application/json','X-Glass':'1'},body:JSON.stringify(state),keepalive:true}).catch(()=>{})});
 

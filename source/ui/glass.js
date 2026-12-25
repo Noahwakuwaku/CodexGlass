@@ -47,7 +47,7 @@ function bindFit(box,media,mode,onChange){
 async function installGlass(p,picker){
  p={...p,look:{...p.look}};
  const key='__codexGlassLocalV1',prev=window[key];
- if(prev?.revision===7 && prev.id===p.id && prev.live()){prev.adjust(p.look);return 'ok'}
+ if(prev?.revision===8 && prev.id===p.id && prev.live()){prev.adjust(p.look);return 'ok'}
  const url=picker?URL.createObjectURL(picker.files[0]):landscape(p.id);
  const element=document.createElement('div'),media=document.createElement(p.video?'video':'img');
  element.id='cg-wall-v1';element.setAttribute('aria-hidden','true'); element.inert=true;
@@ -81,7 +81,8 @@ async function installGlass(p,picker){
  html[data-cg-v1] [data-app-shell-surface-backing]::before{background:transparent!important}
  html[data-cg-v1] [data-app-shell-leading-sidebar] {background:rgb(var(--cg-ink)/var(--cg-side))!important;backdrop-filter:var(--cg-backdrop)!important}
  html[data-cg-v1] [data-cg-panel="clear"]{background:transparent!important;backdrop-filter:none!important;box-shadow:none!important}
- html[data-cg-v1] [data-cg-panel="glass"]{background:rgb(var(--cg-ink)/var(--cg-input))!important;border-radius:var(--composer-radius,26px)!important;background-clip:padding-box!important;backdrop-filter:var(--cg-backdrop)!important;box-shadow:inset 0 0 0 1px #ffffff20!important}
+ html[data-cg-v1] [data-cg-panel="glass"]{background:rgb(var(--cg-ink)/var(--cg-input))!important;background-clip:padding-box!important;backdrop-filter:var(--cg-backdrop)!important;box-shadow:inset 0 0 0 1px #ffffff20!important}
+ html[data-cg-v1] [data-cg-panel="glass"]:not([class*="ComposerSurface-"]){border-radius:var(--composer-surface-border-radius,var(--composer-border-radius,var(--composer-radius,26px)))!important}
  html[data-cg-v1] [data-cg-panel="glass"]::before,html[data-cg-v1] [data-cg-panel="glass"]::after{border-radius:inherit!important}
  `;
  let monitor,layout;
@@ -101,15 +102,17 @@ async function installGlass(p,picker){
  document.head.append(style);document.body.prepend(element);
  document.addEventListener('visibilitychange',visibility);
  layout=bindFit(element,media,p.look.fit);
- window[key]={revision:7,id:p.id,remove,adjust,element,live,matches};
+ window[key]={revision:8,id:p.id,remove,adjust,element,live,matches};
  if(typeof MutationObserver!=='undefined')monitor=bindReading(element,()=>p.look);
  if(!(media.getBoundingClientRect().width>0 && getComputedStyle(element).position==='fixed')){remove();throw Error('layout')}
  return 'ok';
 }
 
-// Mark only the closest composer frame. Avoid tinting both an outer wrapper and its rounded child.
+// Keep one glass surface around the entire composer, including its controls.
 function bindReading(wall,getLook){
- const host='[data-composer-surface-variant],[class*="ComposerSurface-"],[data-testid="composer-surface"]';
+ const surface='[class*="ComposerSurface-"]';
+ const host='[data-composer-surface-variant],[data-testid="composer-surface"],'+surface;
+ const controls='[data-composer-leading-controls],[data-composer-trailing-controls],[data-composer-rows],[data-composer-footer-responsive],[class*="ComposerLayoutFooter-"],[role="toolbar"],[data-testid="send-button"]';
  const edit='#prompt-textarea,textarea,[contenteditable="true"],[contenteditable="plaintext-only"]';
  // The bubble marker may describe a full row, not its rounded child.
  // Use it only for reading detection. The host owns message backgrounds.
@@ -146,6 +149,22 @@ function bindReading(wall,getLook){
   const value=readingState(getLook(),false,reading)+'px';
   if(wall.style.getPropertyValue('--cg-soft')!==value)wall.style.setProperty('--cg-soft',value);
  }
+ function composerShape(frame,input){
+  // The native surface already adjusts its radius for single-line, stacked
+  // and expanded layouts. A rounded editor inside it is only the scroll area.
+  const outer=frame.parentElement?.closest('[data-composer-surface-variant]')||frame;
+  if(outer===frame&&frame.matches(surface))return frame;
+  const tools=Array.from(outer.querySelectorAll(controls)).filter(e=>{track(e);return visible(e)});
+  if(!tools.length)tools.push(...Array.from(frame.querySelectorAll('button,[role="button"]')).filter(b=>!input.contains(b)&&visible(b)));
+  const scope=tools.some(tool=>!frame.contains(tool))?outer:frame;
+  if(scope===frame&&frame.matches(surface))return frame;
+  const minWidth=scope.getBoundingClientRect().width*.72;
+  for(let el=input.parentElement;el&&el!==scope&&scope.contains(el);el=el.parentElement){
+   if(tools.some(tool=>!el.contains(tool)))continue;
+   if(parseFloat(getComputedStyle(el).borderTopLeftRadius)>=12&&el.getBoundingClientRect().width>=minWidth)return el;
+  }
+  return scope;
+ }
  function refresh(){
   if(stopped)return;
   const needed=new Map();
@@ -160,14 +179,12 @@ function bindReading(wall,getLook){
    else editors.add(editor);
   }
   for(const frame of frames){
-   if(frame.querySelector(host))continue;
+   if(frame.querySelector(host)&&!frame.matches(surface))continue;
+   if(frame.parentElement?.closest(surface))continue;
    const input=frame.matches(edit)?frame:frame.querySelector(edit);
    if(input)editors.add(input);
-   let shape=frame;
+   const shape=input?composerShape(frame,input):frame;
    if(input){
-    for(let el=input.parentElement;el&&el!==frame&&frame.contains(el);el=el.parentElement){
-     if(parseFloat(getComputedStyle(el).borderTopLeftRadius)>=12&&el.getBoundingClientRect().width>=frame.getBoundingClientRect().width*.72){shape=el;break}
-    }
     for(let el=input;el&&el!==shape&&shape.contains(el);el=el.parentElement)needed.set(el,'clear');
    }
    needed.set(shape,'glass');
@@ -229,6 +246,8 @@ function bindReading(wall,getLook){
    }
    for(const a of [c.addedNodes,c.removedNodes])for(const n of a){
     if(n.nodeType===1&&(n.matches(relevant)||n.querySelector(relevant))){queue();return}
+    if(n.nodeType===1&&c.target.closest?.(host)&&
+       (n.matches(controls+',button,[role="button"]')||n.querySelector(controls+',button,[role="button"]'))){queue();return}
    }
   }
  });

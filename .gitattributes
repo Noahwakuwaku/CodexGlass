@@ -2,5 +2,6 @@
 *.ico binary
 *.webm binary
 *.png binary
+*.webp binary
 *.bmp binary
 *.cmd text eol=crlf
