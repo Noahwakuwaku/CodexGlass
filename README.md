@@ -53,4 +53,8 @@
 
 [本地开发](START-HERE.md) · [构建与测试](docs/BUILD.md) · [反馈问题](https://github.com/Noahwakuwaku/CodexGlass/issues)
 
+## 开源许可
+
+Codex Glass 采用 [MIT 许可证](LICENSE) 开源。第三方壁纸仍按原作者的许可使用。Windows 版随附的 .NET 运行时许可与声明见发布页的 `DOTNET-NOTICES.txt`。
+
 独立项目，与 OpenAI 和 Wallpaper Engine 均无隶属关系。

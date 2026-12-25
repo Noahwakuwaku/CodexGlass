@@ -53,4 +53,8 @@ Press **Esc** to return to the wallpaper you just opened. The library and favori
 
 [Build and test](docs/BUILD.md) · [Report an issue](https://github.com/Noahwakuwaku/CodexGlass/issues)
 
+## License
+
+Codex Glass is open source under the [MIT License](LICENSE). Third-party wallpapers remain subject to their creators’ terms. See `DOTNET-NOTICES.txt` in each Windows release for the bundled .NET runtime licenses and notices.
+
 Independent project, unaffiliated with OpenAI or Wallpaper Engine.
