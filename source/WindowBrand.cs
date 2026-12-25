@@ -1,0 +1,40 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Drawing;
+
+internal static class WindowBrand {
+    // Only touch this manager's app-mode window, never the Codex client.
+    private delegate bool Visit(IntPtr hwnd, IntPtr state);
+    [DllImport("user32.dll")] static extern bool EnumWindows(Visit visit, IntPtr state);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr hwnd,StringBuilder text,int max);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr hwnd,StringBuilder text,int max);
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hwnd,out uint pid);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern IntPtr SendMessageTimeout(IntPtr hwnd,uint msg,IntPtr w,IntPtr l,uint flags,uint timeout,out IntPtr result);
+    static Icon? small,large;
+    internal static async Task Apply(string title,string browser){
+        try{
+            var ico=Path.Combine(AppContext.BaseDirectory,"Glass.ico");
+            small=new Icon(ico,16,16);large=new Icon(ico,48,48);
+            for(int i=0;i<24;i++){
+                await Task.Delay(250);
+                bool applied=false;
+                EnumWindows((h,_)=>{
+                    try {
+                        var s=new StringBuilder(512);
+                        if(GetWindowText(h,s,s.Capacity)==0||!s.ToString().StartsWith(title,StringComparison.Ordinal))return true;
+                        if(GetClassName(h,s,s.Capacity)==0||s.ToString()!="Chrome_WidgetWin_1")return true;
+                        GetWindowThreadProcessId(h,out var pid);
+                        using var p=Process.GetProcessById((int)pid);
+                        if(!string.Equals(p.MainModule?.FileName,browser,StringComparison.OrdinalIgnoreCase))return true;
+                        SendMessageTimeout(h,0x0080,IntPtr.Zero,small.Handle,2,300,out var r1);
+                        SendMessageTimeout(h,0x0080,new IntPtr(1),large.Handle,2,300,out var r2);
+                        applied=true;
+                        return false;
+                    }catch{return true;}
+                },IntPtr.Zero);
+                if(applied && i>=8)return;
+            }
+        }catch{ /* Favicon and shortcut remain available on unsupported hosts. */ }
+    }
+}
