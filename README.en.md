@@ -1,6 +1,6 @@
 # Codex Glass
 
-[中文](README.md) · [Windows x64 installer](https://github.com/Noahwakuwaku/CodexGlass/releases/download/v0.1.6/CodexGlass-Setup-0.1.6-x64.msi) · [Offline preview](https://github.com/Noahwakuwaku/CodexGlass/releases/download/v0.1.6/CodexGlass-Preview-0.1.6.html)
+[中文](README.md) · [Build and test](docs/BUILD.md) · Run `Run-Local.cmd` on Windows x64.
 
 Keep your wallpaper sharp in an empty chat. Start typing or open a conversation and the background softens. Adjust the sidebar and composer separately. Codex Glass is an independent Windows project, unaffiliated with OpenAI or Wallpaper Engine.
 
@@ -10,7 +10,7 @@ Keep your wallpaper sharp in an empty chat. Start typing or open a conversation 
 
 ## Try it
 
-Download the standalone HTML and open it in your browser. Switch between 首页 (empty chat) and 对话 (conversation) to preview reading mode. The preview runs offline without a desktop bridge. The interface is in Simplified Chinese.
+Open the standalone HTML from the local archive’s dist folder in your browser. Switch between 首页 (empty chat) and 对话 (conversation) to preview reading mode. The preview runs offline without a desktop bridge. The interface is in Simplified Chinese.
 
 ![Reading mode with a conversation](docs/images/conversation.png)
 

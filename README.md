@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/images/logo.png" width="76" alt="Codex Glass"></p>
 <h1 align="center">Codex Glass</h1>
 <p align="center">新对话看风景，开始打字就让背景柔下来。</p>
-<p align="center"><a href="https://github.com/Noahwakuwaku/CodexGlass/releases/download/v0.1.6/CodexGlass-Setup-0.1.6-x64.msi"><b>下载 Windows x64 安装包</b></a>　·　<a href="https://github.com/Noahwakuwaku/CodexGlass/releases/download/v0.1.6/CodexGlass-Preview-0.1.6.html">离线体验</a>　·　<a href="README.en.md">English</a></p>
+<p align="center"><a href="START-HERE.md"><b>本地开发与启动</b></a>　·　<a href="README.en.md">English</a></p>
 
 ![工作台，清晰的暮色湖畔背景和柔雾玻璃侧栏](docs/images/studio.png)
 
@@ -11,7 +11,7 @@ Codex Glass 是一款独立开发的 Windows 壁纸管理器。它能预览本�
 
 ## 先试试阅读模式
 
-下载上面的离线 HTML 并用浏览器打开。切换「首页」和「对话」，或拖动「对话背景模糊」滑块。离线版不启动服务，也不连接客户端。
+在本地项目包中用浏览器打开 `dist/CodexGlass-Preview-0.1.6.html`。切换「首页」和「对话」，或拖动「对话背景模糊」滑块。离线版不启动服务，也不连接客户端。
 
 | 状态 | 默认效果 |
 | --- | --- |
@@ -53,4 +53,4 @@ Codex Glass 是一款独立开发的 Windows 壁纸管理器。它能预览本�
 - 看到 W04 时还原主窗口，W06 时切回目标窗口，W07 表示界面结构未识别。反馈时请附版本、错误码和脱敏后的统计行，避免上传聊天记录、调试地址、素材路径或会话文件。
 - 导入路径、偏好和连接记录在 `%LOCALAPPDATA%\CodexGlass`。卸载后保留个人配置及原始素材。
 
-[构建与测试](docs/BUILD.md) · [版本记录](CHANGELOG.md) · [发布附件](https://github.com/Noahwakuwaku/CodexGlass/releases/tag/v0.1.6)
+[构建与测试](docs/BUILD.md) · [版本记录](CHANGELOG.md)
