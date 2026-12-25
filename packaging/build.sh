@@ -13,7 +13,7 @@ python3 sign.py
 python3 check.py
 openssl smime -verify -binary -inform DER -in signature.der -content content.der -noverify -out /dev/null
 openssl dgst -sha256 -verify pub.pem -signature signature.bin attributes.der
-node source/make-preview.cjs "$out/CodexGlass-Preview-0.1.8.html"
-cp ../CodexGlass-Setup-0.1.8-x64.msi "$out/"
+node source/make-preview.cjs "$out/CodexGlass-Preview-0.1.9.html"
+cp ../CodexGlass-Setup-0.1.9-x64.msi "$out/"
 cd "$out"
-sha256sum CodexGlass-Preview-0.1.8.html CodexGlass-Setup-0.1.8-x64.msi > SHA256SUMS.txt
+sha256sum CodexGlass-Preview-0.1.9.html CodexGlass-Setup-0.1.9-x64.msi > SHA256SUMS.txt

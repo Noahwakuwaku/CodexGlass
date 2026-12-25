@@ -74,6 +74,7 @@ const tick=()=>new Promise(r=>setImmediate(r));
  ids.filters.firstChild.onclick();latest.hit();assert.equal(grid.children.length,80);
  const leaving=latest;ids.studio.onclick();leaving.hit();assert.equal(grid.children.length,0);
  ids.favorites.onclick();assert.equal(grid.children.length,1);
- delete ctx.IntersectionObserver;ids.gallery.onclick();ids.load.onclick();assert.equal(grid.children.length,80);
+ delete ctx.IntersectionObserver;ids.gallery.onclick();assert.equal(grid.children.length,80);
+ ids.load.onclick();assert.equal(grid.children.length,120);
  console.log('PASS 448 assets, 12 pages, stable first node, stale callbacks, favorites, search, filters, end and manual fallback');
 })().catch(e=>{console.error(e);process.exitCode=1});

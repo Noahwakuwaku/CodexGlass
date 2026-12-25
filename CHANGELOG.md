@@ -1,4 +1,12 @@
-# Codex Glass v0.1.8
+# Codex Glass v0.1.9
+
+预览壁纸后返回列表，刚才点开的壁纸会留在原来的屏幕位置。壁纸库和我的收藏分别记住本次浏览的搜索词、来源筛选和已加载范围。按 Esc 可从工作台返回来源列表，放大时先退出放大。
+
+### English
+
+Return from a preview to the same wallpaper and scroll position. The library and favorites each remember their search, filter and loaded results for this session. Press Esc to go back, or to leave an expanded preview first.
+
+## Codex Glass v0.1.8
 
 - 输入框玻璃底覆盖编辑区与操作栏，保留客户端原有的单行和多行圆角。兼容稍后加载的工具栏。
 - 更新中英文说明，增加 Wallpaper Engine 视频主题预览和工坊项目类型说明。

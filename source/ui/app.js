@@ -118,7 +118,10 @@ function card(p,full){
  const el=document.createElement('div');el.className='card';const same=p.id===now.id;
  const button=document.createElement('button');button.className='thumb'+(same?' selectedCard':'');button.title=p.title;button.setAttribute('aria-label',p.title);
  const im=new Image();im.loading='lazy';im.decoding='async';im.alt='';if(p.source==='Local'&&p.kind==='video'){im.hidden=true;button.insertAdjacentHTML('afterbegin',icon('play'))}else im.src=source(p,true);im.onerror=()=>{im.remove();button.insertAdjacentHTML('afterbegin',icon('play'))};
- button.append(im);button.onclick=()=>{select(p);view('studio')};
+ button.append(im);button.onclick=()=>{
+  const anchor=full?{id:p.id,top:el.getBoundingClientRect().top}:null;
+  select(p);view('studio',anchor);
+ };
  if(same)button.insertAdjacentHTML('beforeend','<span class="check">'+icon('check')+'</span>');
  if(p.kind!=='art')button.insertAdjacentHTML('beforeend','<span class="tag">'+names[p.kind]+'</span>');
  const title=document.createElement('div');title.className='cardName';title.textContent=p.title;el.append(button,title);
@@ -180,21 +183,43 @@ $('stats').onclick=async()=>{
  if(connected&&active===now.id)try{t+='\n\nCodex 主窗口\n'+summary(await api('stats'))}catch(e){t+='\n\n'+e.message}
  dialog('视频播放统计',t+'\n\n数据来自播放器自上次加载以来的累计计数。它不包含界面滚动和输入延迟。');
 };
-let playBefore=false;
-function view(name){
- const same=name===tab;tab=name;
+// Keep only navigation state, not detached cards or decoded images.
+const positions=new Map();
+let playBefore=false,previewFrom=null;
+function restorePosition(saved){
+ const y=saved?.y??0;
+ const anchor=saved?.anchor;
+ const index=anchor?results.findIndex(p=>p.id===anchor.id):-1;
+ const card=index>=0?$('grid').children[index]:null;
+ if(!card||!Number.isFinite(anchor.top)){
+  window.scrollTo(0,y);return;
+ }
+ // Preserve the clicked row even if the grid changed column count in preview.
+ const rect=card.getBoundingClientRect();
+ const top=anchor.top>=window.innerHeight||anchor.top+rect.height<=0
+  ? Math.max(0,(window.innerHeight-rect.height)/2) : anchor.top;
+ window.scrollTo(0,window.scrollY+rect.top-top);
+}
+function view(name,anchor=null){
+ if(tab!=='studio'){
+  positions.set(tab,{filter,search:$('search').value,limit,y:window.scrollY??0,anchor});
+  previewFrom=anchor?tab:null;
+ }
+ tab=name;
  $$('nav button').forEach(b=>b.classList.toggle('active',b.id===name));
  document.querySelector('.columns').hidden=name!=='studio';$('collection').hidden=name==='studio';
  const m=$('picture').querySelector('video');
  if(name!=='studio'){
-  if(!same){filter='全部';$('search').value='';limit=40}
+  const saved=positions.get(name);
+  filter=saved?.filter??'全部';$('search').value=saved?.search??'';limit=saved?.limit??40;
   if(m&&!m.paused){playBefore=true;m.pause()}
   text('libraryTitle',name==='gallery'?'壁纸库':'我的收藏');list();
+  restorePosition(saved);
  }else{
   if(m&&playBefore&&active!==now.id)m.play().catch(()=>{});playBefore=false;
   stopPages();results=[];$('grid').replaceChildren();strip();
+  window.scrollTo(0,0);
  }
- window.scrollTo(0,0);
 }
 $$('nav button').forEach(b=>b.onclick=()=>view(b.id));$('more').onclick=()=>view('gallery');
 function select(p,persist=true){
@@ -239,7 +264,11 @@ $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 document.addEventListener('keydown',e=>{
  if($('modal').open||tab!=='studio')return;
  if(e.key!=='Escape'&&e.target.matches('input,textarea'))return;
- if(e.key==='Escape')zoom(false);if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1);
+ if(e.key==='Escape'){
+  if(document.body.classList.contains('zoom'))zoom(false);
+  else if(previewFrom&&!e.repeat)view(previewFrom);
+ }
+ if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1);
 });
 async function load(op='library'){
  try{
@@ -251,7 +280,7 @@ async function load(op='library'){
  }catch(e){dialog('读取素材失败',e.message)}
 }
 $('refresh').onclick=()=>load('refresh');$('add').onclick=$('import').onclick=()=>load('pick');
-$('about').onclick=$('connection').onclick=()=>dialog('使用说明 · 0.1.8','从壁纸库选择素材。用 ← → 切换壁纸，Esc 退出放大。工作台模拟深色界面，建议客户端也使用深色主题。阅读模式让空白新对话保持清晰，输入或阅读时模糊。应用一次后，当前壁纸的参数会自动同步。完全退出客户端后需重新应用。\n\n点击「应用到 Codex」前，请先保存工作并完全退出官方客户端。确认后将以本机调试模式打开 ChatGPT，主题作用于当前主窗口，切换 Chat 或 Work 也可能可见。\n\n管理器关闭后主题仍可播放。重新打开管理器可以还原外观。仅完全退出官方客户端才能关闭调试端口。下次从官方图标启动会恢复原样。');
+$('about').onclick=$('connection').onclick=()=>dialog('使用说明 · 0.1.9','从壁纸库选择素材。用 ← → 切换壁纸，Esc 退出放大或返回刚才浏览的位置。工作台模拟深色界面，建议客户端也使用深色主题。阅读模式让空白新对话保持清晰，输入或阅读时模糊。应用一次后，当前壁纸的参数会自动同步。完全退出客户端后需重新应用。\n\n点击「应用到 Codex」前，请先保存工作并完全退出官方客户端。确认后将以本机调试模式打开 ChatGPT，主题作用于当前主窗口，切换 Chat 或 Work 也可能可见。\n\n管理器关闭后主题仍可播放。重新打开管理器可以还原外观。仅完全退出官方客户端才能关闭调试端口。下次从官方图标启动会恢复原样。');
 async function apply(op='apply'){
  if(busy)return;
  if(broken){toast('请先选择能正常显示的素材');return}
@@ -274,7 +303,7 @@ async function apply(op='apply'){
 $('apply').onclick=()=>apply();
 $('restore').onclick=async()=>{detach();text('syncState','');try{await api('restore');active=null;updateStatus({connected:true,active:null});dialog('已还原外观','本机调试端口随官方客户端完全退出而关闭。')}catch(e){dialog('还原外观',e.message+'\n\n完全退出 ChatGPT 并从官方图标正常启动，也可恢复外观。')}};
 select(arts[0],false);load();
-if(document.title?.startsWith("Codex Glass 0.1.8 · "))setTimeout(()=>document.title="Codex Glass 0.1.8",6500);
+if(document.title?.startsWith("Codex Glass 0.1.9 · "))setTimeout(()=>document.title="Codex Glass 0.1.9",6500);
 setInterval(()=>fetch('alive').then(r=>r.json()).then(updateStatus).catch(()=>{text('saved','连接已断开，请重新打开')}),15000);
 window.addEventListener('pagehide',()=>{if(saveTimer)fetch('api/save',{method:'POST',headers:{'Content-Type':'application/json','X-Glass':'1'},body:JSON.stringify(state),keepalive:true}).catch(()=>{})});
 

@@ -36,6 +36,8 @@ The optional browser tests require Playwright and Chromium. Set CHROME to an ins
 
 Run `node source/tests/composer.cjs` to check toolbar coverage and multiline layout at three widths. With `COMPARE_017=1` and the v0.1.7 tag available, it also captures the previous behavior and the in-place upgrade in `out/`.
 
+Run `node source/tests/gallery.cjs` to check scroll restoration in a 448-item fixture, including independent search and filter settings, favorites, expanded previews and window resizing.
+
 ## Optional legacy first-run MSI
 
 Use x86-64 Linux with Bash, Python 3.11+, cryptography, libarchive.so.13, OpenSSL, GCC, GNU binutils with i386pep support and Node.js. From the root run `bash packaging/build.sh`. The script builds the Win32 GUI launcher, runs simulations, assembles the MSI, checks the cabinet and emits the MSI, offline HTML and SHA-256 sums in dist/.

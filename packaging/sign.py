@@ -52,5 +52,5 @@ if __name__=='__main__':
  from package import st
  out=cfb(sign(st))
  final=read(out);assert seq(indirect(digest(final))) in final[sig]
- Path('../CodexGlass-Setup-0.1.8-x64.msi').write_bytes(out)
+ Path('../CodexGlass-Setup-0.1.9-x64.msi').write_bytes(out)
  print('MSI',len(out),sha(out).hex())

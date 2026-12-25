@@ -37,13 +37,13 @@ int CreateProcessW(S path,W*command,H a,H b,int inherit,U flags,H env,S dir,Star
   else if(calls==2){
    assert(contains(command,L"publish source\\Glass.csproj"));
    assert(contains(command,L"-p:GlassMajor=10 "));
-   assert(contains(command,L"\"-p:BaseOutputPath=D:\\Temp Folder\\CodexGlass-Build-018\\bin/\""));
+   assert(contains(command,L"\"-p:BaseOutputPath=D:\\Temp Folder\\CodexGlass-Build-019\\bin/\""));
    installed=1;
   } else {assert(calls==3);assert(contains(command,L"CodexGlass.dll --self-test"));}
   phase[stage]++;
  }else{
   assert(installed&&flagged&&!flags&&!inherit&&s->flags==0);
-  assert(eq(path,L"D:\\工具 & Apps\\CodexGlass\\App018\\CodexGlass.exe"));
+  assert(eq(path,L"D:\\工具 & Apps\\CodexGlass\\App019\\CodexGlass.exe"));
   return fail!=5;
  }
  return 1;

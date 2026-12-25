@@ -33,7 +33,7 @@ for i in range(count):
 data[14][1]={1033:group}
 data[24][1]={1033:b'''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
-<assemblyIdentity version="0.1.8.0" processorArchitecture="amd64" name="CodexGlass.Start" type="win32"/>
+<assemblyIdentity version="0.1.9.0" processorArchitecture="amd64" name="CodexGlass.Start" type="win32"/>
 <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3"><security><requestedPrivileges><requestedExecutionLevel level="asInvoker" uiAccess="false"/></requestedPrivileges></security></trustInfo>
 <compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1"><application><supportedOS Id="{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}"/></application></compatibility>
 </assembly>'''}
@@ -68,7 +68,7 @@ assert rva and rva==link(rva)
 b=Path('../CodexGlass.exe').read_bytes()
 print(list(sections(b)))
 assert u16(b,u32(b,60)+24+68)==2
-for text in ('首次启动','--version','CodexGlass.dll --self-test','publish source','CodexGlass.exe','App018'):
+for text in ('首次启动','--version','CodexGlass.dll --self-test','publish source','CodexGlass.exe','App019'):
  assert text.encode('utf-16le') in b
 for text in ('cmd.exe','Launch.cmd','powershell.exe'):
  assert text.encode('utf-16le') not in b

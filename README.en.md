@@ -4,7 +4,7 @@
 
 Pick a downloaded Steam Workshop wallpaper, adjust the transparency of the sidebar and composer, then apply the theme to Codex. Reading mode softens the background when you start typing or open a conversation, keeping text and code sharp.
 
-**[Download for Windows x64](https://github.com/Noahwakuwaku/CodexGlass/releases/download/v0.1.8/CodexGlass-0.1.8-win-x64.exe)** · [Offline demo](https://github.com/Noahwakuwaku/CodexGlass/releases/download/v0.1.8/CodexGlass-Preview-0.1.8.html) · [Release notes](https://github.com/Noahwakuwaku/CodexGlass/releases/latest) · [简体中文](README.md)
+**[Download for Windows x64](https://github.com/Noahwakuwaku/CodexGlass/releases/download/v0.1.9/CodexGlass-0.1.9-win-x64.exe)** · [Offline demo](https://github.com/Noahwakuwaku/CodexGlass/releases/download/v0.1.9/CodexGlass-Preview-0.1.9.html) · [Release notes](https://github.com/Noahwakuwaku/CodexGlass/releases/latest) · [简体中文](README.md)
 
 ![Wallpaper Engine video theme in Codex Glass](https://cdn.jsdelivr.net/gh/Noahwakuwaku/CodexGlass@v0.1.8/docs/images/workshop.webp)
 
@@ -16,6 +16,8 @@ Pick a downloaded Steam Workshop wallpaper, adjust the transparency of the sideb
 2. Run the portable EXE. Open 壁纸库 (Library), click 刷新 (Refresh) and choose a wallpaper from 视频 (Videos). Switch between 首页 (Home) and 对话 (Conversation) to preview both states.
 3. Save your work and fully exit the official client, including the tray process. Click 应用到 Codex (Apply), review the prompt and confirm. Keep the target workspace visible as it opens.
 4. Once 已同步 (Synced) appears, adjustments to the current theme sync automatically. Apply again when switching wallpapers or upgrading versions.
+
+Press **Esc** to return to the wallpaper you just opened. The library and favorites keep their own search and filter settings for this session. If the preview is expanded, the first Esc closes the expanded view.
 
 > [!WARNING]
 > Applying a theme opens a local debugging port. Other programs on the computer could use it to read or control the official client. Use only on a trusted personal device. 还原外观 (Restore) removes the theme. **Fully quit the official client to close the port.**
@@ -40,7 +42,7 @@ Pick a downloaded Steam Workshop wallpaper, adjust the transparency of the sideb
 <details>
 <summary>Requirements and troubleshooting</summary>
 
-- The Windows x64 EXE includes the .NET runtime. The app is unsigned. Windows may show an unknown publisher warning. [Verify SHA-256](https://github.com/Noahwakuwaku/CodexGlass/releases/download/v0.1.8/SHA256SUMS.txt)
+- The Windows x64 EXE includes the .NET runtime. The app is unsigned. Windows may show an unknown publisher warning. [Verify SHA-256](https://github.com/Noahwakuwaku/CodexGlass/releases/download/v0.1.9/SHA256SUMS.txt)
 - Desktop integration is experimental. Only compatible Microsoft Store versions of the unified `OpenAI.Codex` package are supported. The theme can also appear in Chat and Work. Client updates may change the layout.
 - Open the offline HTML in Chrome or Edge to preview built-in and manually selected files. Steam discovery and desktop integration require the EXE. The interface is in Simplified Chinese.
 - For slower devices try a static image and set 毛玻璃模糊 to 0 px. Video support depends on the host decoder.
