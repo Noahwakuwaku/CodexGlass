@@ -13,11 +13,11 @@
     <Nullable>enable</Nullable>
     <RollForward>Major</RollForward>
     <ServerGarbageCollection>false</ServerGarbageCollection>
-    <Version>0.1.6</Version>
+    <Version>0.1.7</Version>
     <EnableDefaultContentItems>false</EnableDefaultContentItems>
     <NuGetAudit>false</NuGetAudit>
   </PropertyGroup>
   <ItemGroup><EmbeddedResource Include="ui/*" /></ItemGroup>
-  <ItemGroup><None Update="Glass.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="Glass.ico" LogicalName="Glass.ico" /></ItemGroup>
 </Project>
 

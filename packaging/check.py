@@ -1,6 +1,6 @@
 from sign import *
 import db,ctypes as c, subprocess
-file=Path('../CodexGlass-Setup-0.1.6-x64.msi')
+file=Path('../CodexGlass-Setup-0.1.7-x64.msi')
 b=file.read_bytes()
 st=read(b);db.strings=readstrings(st)
 r={n:unpacktable(st.get('!'+n,b''),types(n)) for n in schema}
@@ -8,7 +8,7 @@ assert r['Media'][0][1]==len(r['File'])
 assert st['Icon.Glass.ico']==Path('source/Glass.ico').read_bytes()
 assert st[sig]==Path('signature.der').read_bytes() and seq(indirect(digest(st))) in st[sig]
 assert Path('content.der').read_bytes()==indirect(digest(st))
-assert dict(r['Property'])['ProductVersion']=='0.1.6'
+assert dict(r['Property'])['ProductVersion']=='0.1.7'
 assert r['Shortcut'][0][4]=='[#Launch]'
 assert r['Shortcut'][0][8]==r['Icon'][0][0]
 assert r['Upgrade'][0][0]==dict(rows['Property'])['UpgradeCode']
@@ -100,6 +100,6 @@ pe=files['Launch'];offset=u(pe,0x3c)
 assert pe[:2]==b'MZ' and pe[offset:offset+4]==b'PE\0\0'
 assert w(pe,offset+4)==0x8664 and w(pe,offset+24+68)==2
 for name in ['cmd.exe','powershell.exe','Launch.cmd']:assert name.encode('utf-16le') not in pe
-for name in ['--version','--self-test','App016','FirstRun.log','首次启动']:assert name.encode('utf-16le') in pe
+for name in ['--version','--self-test','App017','FirstRun.log','首次启动']:assert name.encode('utf-16le') in pe
 assert b'CreateProcessW\0' in pe and b'MsgWaitForMultipleObjects\0' in pe
 print("PASS GUI launcher MSI shortcut, no batch scripts or shell commands")

@@ -3,7 +3,7 @@ import re
 def guid():return '{'+str(uuid.uuid4()).upper()+'}'
 mods=set()
 def tab(n):mods.add(n);return rows[n]
-ver='0.1.6'
+ver='0.1.7'
 for row in tab('Property'):
  if row[0]=='ProductCode':row[1]=guid()
  if row[0]=='ProductVersion':row[1]=ver
@@ -15,7 +15,7 @@ for r in tab('Directory'):
  if r[0]=='UserPrograms':r[0]='CGBASE'
  if r[1]=='UserPrograms':r[1]='CGBASE'
  if r[0]=='INSTALLDIR':r[2]='CGLASS|CodexGlass'
-tab('Directory').extend([['SrcDir','INSTALLDIR','source'],['UiDir','SrcDir','ui'],['AppDir','INSTALLDIR','App016']])
+tab('Directory').extend([['SrcDir','INSTALLDIR','source'],['UiDir','SrcDir','ui'],['AppDir','INSTALLDIR','App017']])
 tab('Component')[0][1]=guid()
 tab('Registry')[0][4]=ver
 tab('Shortcut')[0][4]='[#Launch]'

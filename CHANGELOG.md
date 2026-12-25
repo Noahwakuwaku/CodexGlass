@@ -1,4 +1,16 @@
-# Codex Glass v0.1.6
+# Codex Glass v0.1.7
+
+- Windows x64 单文件版自带 .NET 10 运行时，下载后可直接打开。新增运行时声明和 SHA-256 校验文件。
+- 图片和视频支持自动、铺满、完整、原大四种模式。按壁纸保存构图，窗口缩放时重新适配。
+- 修复部分消息气泡背后的整行深色方底，以及窄窗口无法还原外观的问题。
+- 阅读模式响应对话导航、缓存页面切换和延迟出现的消息。缩短模糊过渡，减少连续输入时的页面扫描。毛玻璃设为 0 时关闭背景滤镜。
+- 修复离线 HTML 初始化失败。内置壁纸设置保存在浏览器中，本地文件仅在当前页面使用。
+
+### English
+
+This release adds a standalone Windows x64 executable, four wallpaper fit modes, faster reading-mode updates on conversation changes, and fixes for message backgrounds and offline startup. The desktop integration remains experimental. Reapply once after updating.
+
+## Codex Glass v0.1.6
 
 ### 阅读模式与玻璃效果
 

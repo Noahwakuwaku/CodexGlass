@@ -35,8 +35,8 @@ js=js.replace("window.errors=[];","window.errors=[];window.addEventListener('unh
 js+='\n'.join(read(p) for p in ['art.js','glass.js','app.js'])
 html=html.replace('</body>','<script>'+js+'</script></body>')
 if case=='preview':
- file='CodexGlass-Preview-0.1.6.html'
- html=next(p for p in (unit.parent.parent/file,unit.parent/file,unit.parent.parent/'outputs'/file) if p.exists()).read_text('utf8')
+ file='CodexGlass-Preview.html'
+ html=next(p for p in (unit.parent.parent/file,unit.parent.parent/'out'/file,unit.parent.parent/'CodexGlass-Preview-0.1.6.html') if p.exists()).read_text('utf8')
 view.resize(1366,860)
 view.setHtml(html)
 view.show()

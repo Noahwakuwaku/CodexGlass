@@ -132,7 +132,7 @@ sealed class Bridge {
         if(Active!=p.Id)return false;
         using var t=await Target(true);
         var json=JsonSerializer.Serialize(new {id=p.Id,look=p.Look,adjust},Json);
-        var result=await t.Eval("((p)=>{const g=window.__codexGlassLocalV1;if(!location.href.startsWith('app://-/')||g?.revision!==6||g.id!==p.id||!g.live())return false;if(p.adjust)g.adjust(p.look);return g.matches(p.look)})("+json+")");
+        var result=await t.Eval("((p)=>{const g=window.__codexGlassLocalV1;if(!location.href.startsWith('app://-/')||g?.revision!==7||g.id!==p.id||!g.live())return false;if(p.adjust)g.adjust(p.look);return g.matches(p.look)})("+json+")");
         return result.ValueKind==JsonValueKind.True && Alive;
     }
     public async Task<JsonElement> Stats(){

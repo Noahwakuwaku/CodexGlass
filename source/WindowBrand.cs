@@ -14,8 +14,10 @@ internal static class WindowBrand {
     static Icon? small,large;
     internal static async Task Apply(string title,string browser){
         try{
-            var ico=Path.Combine(AppContext.BaseDirectory,"Glass.ico");
-            small=new Icon(ico,16,16);large=new Icon(ico,48,48);
+            using var ico=typeof(WindowBrand).Assembly.GetManifestResourceStream("Glass.ico")!;
+            small=new Icon(ico,16,16);
+            ico.Position=0;
+            large=new Icon(ico,48,48);
             for(int i=0;i<24;i++){
                 await Task.Delay(250);
                 bool applied=false;

@@ -15,7 +15,15 @@ function icon(k){return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true
 $$('[data-icon]').forEach(e=>{e.insertAdjacentHTML('afterbegin',icon(e.dataset.icon));if(e.title)e.setAttribute('aria-label',e.title)});
 const arts=['暮色湖畔','青屿微光','落日余温','深蓝夜航','烟霞山谷','雾隐远山'].map((title,i)=>({title,id:'art'+i,kind:'art',url:landscape('art'+i)}));
 const preset=[{shade:22,reading:6,soft:0,side:30,glass:12,input:40},{shade:34,reading:10,soft:2,side:48,glass:20,input:58},{shade:60,reading:16,soft:4,side:64,glass:30,input:76}];
-const defaults={...preset[1],autoRead:true,x:50,y:50};
+const defaults={...preset[1],autoRead:true,x:50,y:50,fit:'auto'};
+const fitHints={
+ auto:'裁切超过 25% 时显示完整画面。',
+ cover:'等比铺满，用焦点调整裁切位置。',
+ contain:'等比显示全图，留白时可调整位置。',
+ 'scale-down':'小图保持原始尺寸，大图缩小至窗口内。'
+};
+const fitButtons=$$('#fit button');
+let layout;
 let state={id:'art0',look:{...defaults},stars:[],profiles:{}},items=arts,now=arts[0],tab='studio',filter='全部',limit=40,connected=false,active=null,busy=false,broken=false,mode='home';
 const names={art:'内置风景',video:'视频',scene:'场景封面',cover:'预览图',web:'网页封面',image:'图片'};
 const cover=p=>['scene','web','cover'].includes(p.kind);
@@ -69,6 +77,12 @@ function save(immediate=false){
 }
 function style(){
  glassVars($('stage'),state.look,mode==='thread');
+ layout?.set(state.look.fit);
+ for(const button of fitButtons){
+  const selected=button.dataset.fit===state.look.fit;
+  button.classList.toggle('active',selected);button.setAttribute('aria-pressed',String(selected));
+ }
+ text('fitHint',fitHints[state.look.fit]);
  const auto=state.look.autoRead!==false;
  $('autoRead').setAttribute('aria-checked',String(auto));
  const label=$('r-soft').previousElementSibling.firstChild;
@@ -80,6 +94,7 @@ function style(){
  $$('#presets button').forEach((e,i)=>e.classList.toggle('active',Object.entries(preset[i]).every(([k,v])=>state.look[k]===v)));
 }
 function update(obj){Object.assign(state.look,obj);state.profiles[state.id]={...state.look};style();save();syncLater()}
+for(const button of fitButtons)button.onclick=()=>update({fit:button.dataset.fit});
 [[['shade','遮罩浓度',100],['soft','背景模糊',20]],[['side','侧栏不透明度',100],['glass','毛玻璃模糊',48],['input','输入框不透明度',100]],[['x','水平焦点',100],['y','垂直焦点',100]]].forEach((group,i)=>{
  for(const [key,title,max] of group){
   const label=document.createElement('label');label.className='control';
@@ -186,7 +201,8 @@ function select(p,persist=true){
  const changed=p.id!==state.id;
  clearTimeout(debounce);rev++;text('syncState','');
  now=p;state.id=p.id;
- if(changed)state.look={...(state.profiles[p.id]||defaults)};
+ state.look={...defaults,...(changed?state.profiles[p.id]:state.look)};
+ layout?.stop();layout=null;
  if(persist)save(true);
  if(connected&&active===p.id){
   text('syncState','正在确认已应用的参数…');
@@ -201,10 +217,15 @@ function select(p,persist=true){
  m.onerror=()=>{if(m!==$('picture').firstChild)return;broken=true;text('error','此素材无法解码或文件已移动，请尝试其他素材。');$('error').hidden=false};
  if(video){
   m.loop=m.muted=m.playsInline=true; m.preload=active===p.id?'metadata':'auto';
-  m.onloadedmetadata=()=>{if(m===$('picture').firstChild)text('meta',meta+'  ·  '+m.videoWidth+' × '+m.videoHeight)};
   m.onplay=m.onpause=()=>{if(m===$('picture').firstChild){$('play').innerHTML=icon(m.paused?'play':'pause');$('play').title=m.paused?'播放视频':'暂停视频'}};
   $('play').onclick=()=>m.paused?m.play().catch(()=>toast('播放失败')):m.pause();
  }
+ layout=bindFit($('picture'),m,state.look.fit,(fit,w,h)=>{
+  const size=w&&h?w+' × '+h:'';
+  text('meta',size?meta+'  ·  '+size:meta);
+  const label=fitButtons.find(b=>b.dataset.fit===fit)?.textContent;
+  text('fitStatus',state.look.fit==='auto'?(size?'自动 · '+label:'自动'):label);
+ });
  m.src=source(p);
  if(video&&active===p.id){m.preload="metadata";$("play").innerHTML=icon("play");$("play").title="播放视频"}else if(video)m.play().catch(()=>{if(m===$('picture').firstChild)$('play').innerHTML=icon('play')});
 }
@@ -230,7 +251,7 @@ async function load(op='library'){
  }catch(e){dialog('读取素材失败',e.message)}
 }
 $('refresh').onclick=()=>load('refresh');$('add').onclick=$('import').onclick=()=>load('pick');
-$('about').onclick=$('connection').onclick=()=>dialog('使用说明 · 0.1.6','从壁纸库选择素材。用 ← → 切换壁纸，Esc 退出放大。工作台模拟深色界面，建议客户端也使用深色主题。阅读模式让空白新对话保持清晰，输入或阅读时模糊。应用一次后，当前壁纸的参数会自动同步。完全退出客户端后需重新应用。\n\n点击「应用到 Codex」前，请先保存工作并完全退出官方客户端。确认后将以本机调试模式打开 ChatGPT，主题作用于当前主窗口，切换 Chat 或 Work 也可能可见。\n\n管理器关闭后主题仍可播放。重新打开管理器可以还原外观。仅完全退出官方客户端才能关闭调试端口。下次从官方图标启动会恢复原样。');
+$('about').onclick=$('connection').onclick=()=>dialog('使用说明 · 0.1.7','从壁纸库选择素材。用 ← → 切换壁纸，Esc 退出放大。工作台模拟深色界面，建议客户端也使用深色主题。阅读模式让空白新对话保持清晰，输入或阅读时模糊。应用一次后，当前壁纸的参数会自动同步。完全退出客户端后需重新应用。\n\n点击「应用到 Codex」前，请先保存工作并完全退出官方客户端。确认后将以本机调试模式打开 ChatGPT，主题作用于当前主窗口，切换 Chat 或 Work 也可能可见。\n\n管理器关闭后主题仍可播放。重新打开管理器可以还原外观。仅完全退出官方客户端才能关闭调试端口。下次从官方图标启动会恢复原样。');
 async function apply(op='apply'){
  if(busy)return;
  if(broken){toast('请先选择能正常显示的素材');return}
@@ -253,7 +274,7 @@ async function apply(op='apply'){
 $('apply').onclick=()=>apply();
 $('restore').onclick=async()=>{detach();text('syncState','');try{await api('restore');active=null;updateStatus({connected:true,active:null});dialog('已还原外观','本机调试端口随官方客户端完全退出而关闭。')}catch(e){dialog('还原外观',e.message+'\n\n完全退出 ChatGPT 并从官方图标正常启动，也可恢复外观。')}};
 select(arts[0],false);load();
-if(document.title?.startsWith("Codex Glass 0.1.6 · "))setTimeout(()=>document.title="Codex Glass 0.1.6",6500);
+if(document.title?.startsWith("Codex Glass 0.1.7 · "))setTimeout(()=>document.title="Codex Glass 0.1.7",6500);
 setInterval(()=>fetch('alive').then(r=>r.json()).then(updateStatus).catch(()=>{text('saved','连接已断开，请重新打开')}),15000);
 window.addEventListener('pagehide',()=>{if(saveTimer)fetch('api/save',{method:'POST',headers:{'Content-Type':'application/json','X-Glass':'1'},body:JSON.stringify(state),keepalive:true}).catch(()=>{})});
 

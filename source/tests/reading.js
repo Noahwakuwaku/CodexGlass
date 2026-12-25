@@ -2,7 +2,7 @@
  const check=(x,msg)=>{if(!x)throw Error(msg)};
  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  const root=document.documentElement, frame=document.querySelector('[data-composer-surface-variant]'),box=document.querySelector('textarea');
- const blur=()=>root.style.getPropertyValue('--cg-soft');
+ const blur=()=>document.getElementById('cg-wall-v1')?.style.getPropertyValue('--cg-soft')||'';
  const v={shade:35,soft:3,side:42,glass:18,input:45,x:50,y:50,autoRead:true,reading:12};
  const apply=()=>installGlass({id:'art0',look:v},null);
  try{

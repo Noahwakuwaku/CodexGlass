@@ -1,5 +1,11 @@
 # Build and test
 
+## Portable Windows release
+
+On Windows x64 use PowerShell 7, the .NET 10 SDK, Node.js 20+ and a connection to NuGet.org. Run `./packaging/release.ps1` from the repository root. The script downloads the Windows runtime packs, publishes a compressed self-contained executable, runs its offline checks, and generates an HTML preview, runtime notices and SHA-256 sums in `out/release-<version>/`. The additional `-NoRestore` switch reuses a matching local restore. Publishing to GitHub is a separate step.
+
+Run `node source/tests/screenshots.cjs` with Playwright and Chromium to recreate the four README screenshots from the simulated manager and built-in artwork.
+
 ## Windows x64
 
 Use a complete Windows .NET SDK 7 or later with Windows Desktop and ASP.NET Core targeting packs. In PowerShell at the repository root, run the following commands.
@@ -23,12 +29,12 @@ Run from the root with Node.js 20 or later.
 node source/tests/ui.cjs
 node source/tests/pages.cjs
 node source/tests/windows.cjs
-node source/make-preview.cjs CodexGlass-Preview-0.1.6.html
+node source/make-preview.cjs CodexGlass-Preview.html
 ```
 
-The optional browser tests require Playwright and Chromium. Set CHROME to an installed Chromium executable if needed. Run `node source/tests/reading.cjs` for a nested composer fixture and `node source/tests/browser.cjs` for the manager with a simulated local service. Neither test targets a real account. The separate render.py suite uses PyQt5 and PyQtWebEngine.
+The optional browser tests require Playwright and Chromium. Set CHROME to an installed Chromium executable if needed. Run `node source/tests/reading.cjs` for nested composers and message backgrounds, `node source/tests/browser.cjs` for the manager with a simulated local service and `node source/tests/fit.cjs` for generated offline HTML, image and video fitting, resize and cleanup. These tests use isolated fixtures. The separate render.py suite uses PyQt5 and PyQtWebEngine.
 
-## Package the first-run MSI
+## Optional legacy first-run MSI
 
 Use x86-64 Linux with Bash, Python 3.11+, cryptography, libarchive.so.13, OpenSSL, GCC, GNU binutils with i386pep support and Node.js. From the root run `bash packaging/build.sh`. The script builds the Win32 GUI launcher, runs simulations, assembles the MSI, checks the cabinet and emits the MSI, offline HTML and SHA-256 sums in dist/.
 

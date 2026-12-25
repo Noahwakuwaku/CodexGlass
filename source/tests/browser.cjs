@@ -25,6 +25,8 @@ const read=name=>fs.readFileSync(path.join(__dirname,'../ui',name),'utf8');
    return route.fulfill({json:{}});
   });
   await page.goto('https://fixture.invalid/');
+  assert(await page.isVisible('#restore'));
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.click('#apply');await page.click('#back');assert(!calls.includes('api/launch'));
   await page.click('#apply');await page.click('#confirm');await page.waitForSelector('#body:has-text("W04")');
   assert.equal(await page.textContent('#confirm'),'重试');

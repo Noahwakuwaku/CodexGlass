@@ -9,8 +9,9 @@ using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Http.Features;
 
-record Look(int Shade=34,int Soft=2,int Side=48,int Glass=20,int Input=58,int X=50,int Y=50,bool? AutoRead=null,int? Reading=null) {
-    public bool Valid()=>Shade is >=0 and <=100 && Soft is >=0 and <=20 && Side is >=0 and <=100 && Glass is >=0 and <=48 && Input is >=0 and <=100 && X is >=0 and <=100 && Y is >=0 and <=100 && (Reading is null or >=0 and <=20);
+record Look(int Shade=34,int Soft=2,int Side=48,int Glass=20,int Input=58,int X=50,int Y=50,bool? AutoRead=null,int? Reading=null,string Fit="auto") {
+    public bool Valid()=>Shade is >=0 and <=100 && Soft is >=0 and <=20 && Side is >=0 and <=100 && Glass is >=0 and <=48 && Input is >=0 and <=100 && X is >=0 and <=100 && Y is >=0 and <=100 && (Reading is null or >=0 and <=20)
+        && Fit is "auto" or "cover" or "contain" or "scale-down";
 }
 record Plan(string Id,Look Look);
 record Save(string Id, Look Look,string[] Stars,Dictionary<string,Look> Profiles);
@@ -87,11 +88,11 @@ class Program {
             last=Environment.TickCount64;
             await next();
         });
-        var title="Codex Glass 0.1.6 · "+Guid.NewGuid().ToString("N")[..8];
+        var title="Codex Glass 0.1.7 · "+Guid.NewGuid().ToString("N")[..8];
         string[] ui={"index.html","app.css","app.js","glass.js","art.js"};
         foreach(var file in ui){
             var content=Assets.Read(file);
-            if(file=="index.html")content=content.Replace("Codex Glass 0.1.6</title>",title+"</title>");
+            if(file=="index.html")content=content.Replace("Codex Glass 0.1.7</title>",title+"</title>");
             app.MapGet(key+"/"+(file=="index.html"?"":file),()=>Results.Text(content,file.EndsWith(".css")?"text/css":file.EndsWith(".js")?"text/javascript":"text/html",Encoding.UTF8));
         }
         app.MapGet(key+"/alive",()=>Results.Json(new{connected=bridge.Alive,active=bridge.Active}));

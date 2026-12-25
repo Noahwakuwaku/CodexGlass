@@ -32,7 +32,7 @@ async function api(path,data={}){
  throw Error('此文件仅用于预览。')
 }
 `;
-let js=read('app.js').replace(/async function api\([\s\S]*?(?=function updateStatus)/,()=>offline)
+let js=read('app.js').replace(/async function api\([\s\S]*?^}/m,()=>offline)
 .replace(/^\$\('about'\).+$/m,'')
 .replace(/async function apply\([\s\S]*?(?=select\(arts\[0\],false\);load\(\);)/,()=>String.raw`
 $('restore').hidden=true;
@@ -41,9 +41,9 @@ $('apply').innerHTML=icon('expand')+'放大预览';
 $('apply').onclick=()=>zoom(true);
 `)
 .replace(/setInterval\(\(\)=>fetch\('alive'\)[\s\S]*$/, '})();')
-.replace(".then(()=>text('saved','已保存到本机'))",".then(v=>text('saved',v?.temporary?'仅当前页面有效':'内置壁纸设置已保存'))")
-.replaceAll('设置保存在本机','本地预览模式');
+.replace(".then(()=>text('saved','已保存到本机'))",".then(v=>text('saved',v?.temporary||!snap.id.startsWith('art')?'仅当前页面有效':'内置壁纸设置已保存'))");
 const html=read('index.html').replace(/<script defer.*?<\/script>/g,'')
+.replace('设置保存在本机','本地预览模式')
 .replace('<title>','<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; media-src blob:; base-uri \'none\'; form-action \'none\'"><title>')
 .replace('<link rel="stylesheet" href="app.css">',()=>'<style>'+read('app.css')+'</style>')
 .replace('</body>',()=>'<script>'+read('art.js')+'\n'+read('glass.js').split('async function installGlass')[0]+'\n'+js+'</script></body>');

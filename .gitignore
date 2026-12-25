@@ -1,5 +1,7 @@
 /dist/
 /out/
+/CodexGlass-*-Local.zip
+/CodexGlass-Preview*.html
 bin/
 obj/
 .vs/

@@ -25,6 +25,9 @@ internal static class SelfCheck {
             return (c.Response.StatusCode,Encoding.UTF8.GetString(output.ToArray()));
         }
         Assert(Assets.Read("window.js").Contains("data-app-shell-main-surface"),"embedded window probe");
+        using(var stream=typeof(WindowBrand).Assembly.GetManifestResourceStream("Glass.ico")!)
+        using(var icon=new System.Drawing.Icon(stream,16,16))
+            Assert(icon.Width==16,"embedded window icon");
         var w=new WindowScan();
         Assert(!w.Ready && w.Reason().StartsWith("W01"),"no pages");
         w.Pages=1;
@@ -54,6 +57,13 @@ internal static class SelfCheck {
         Assert((await Call("api/save",body)).code==200,"save profile");
         var lib=await Call("api/library","{}");
         Assert(lib.text.Contains("art1")&&!lib.text.Contains(home),"read preferences without exposing paths");
+        Assert(lib.text.Contains("\"fit\":\"auto\""),"older settings default to adaptive fit");
+        var fitBody="""{"id":"art0","stars":[],"profiles":{"art1":{"fit":"scale-down"}},"look":{"fit":"contain"}}""";
+        Assert((await Call("api/save",fitBody.Replace("contain","stretch"))).code==400,"reject unknown fit");
+        Assert((await Call("api/save",fitBody.Replace("scale-down","stretch"))).code==400,"reject unknown profile fit");
+        Assert((await Call("api/save",fitBody)).code==200,"save fit preferences");
+        var saved=JsonSerializer.Deserialize<Save>(File.ReadAllText(Path.Combine(home,"settings.json")),new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        Assert(saved?.Look.Fit=="contain" && saved.Profiles["art1"].Fit=="scale-down","read back fit per wallpaper");
         var root=Path.Combine(home,"projects");var dir=Path.Combine(root,"test");
         Directory.CreateDirectory(dir);
         File.WriteAllText(Path.Combine(dir,"project.json"),"""{"type":"video","file":"loop.mp4","preview":"cover.jpg","title":"local"}""");
