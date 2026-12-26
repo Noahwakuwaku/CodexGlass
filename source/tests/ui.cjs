@@ -121,6 +121,8 @@ const tick=()=>new Promise(r=>setImmediate(r));
  assert.equal(original.isConnected,false);const video=ctx.__codexGlassLocalV1.element.firstChild;
  document.hidden=true;events.visibilitychange();assert.equal(video.paused,true);
  document.hidden=false;events.visibilitychange();assert.equal(video.paused,false);
+ ctx.__codexGlassLocalV1.setPaused(true);events.visibilitychange();assert.equal(video.paused,true);
+ ctx.__codexGlassLocalV1.setPaused(false);assert.equal(video.paused,false);
  ctx.__codexGlassLocalV1.remove();
  assert.ok(!ctx.__codexGlassLocalV1);assert.equal(document.documentElement.style['--cg-glass'],undefined);
  assert.ok(!events.visibilitychange);

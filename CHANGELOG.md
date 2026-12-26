@@ -1,4 +1,15 @@
-# Codex Glass v0.1.9
+# Codex Glass v0.2.0
+
+- 新增「启动与后台」。登录 Windows 时启动 Glass、同时启动 Codex 主题版、创建桌面快捷方式均需手动开启。
+- 独立保存最后成功应用的主题和同步参数。浏览其他壁纸不影响恢复。还原外观会清除恢复记录。
+- 托盘支持启动主题版、切换壁纸、暂停视频、切换阅读模式和还原。关闭工作台后可保留托盘，监听已确认窗口的刷新事件。
+- 单文件 EXE 关闭内部压缩以降低后台专用内存，同时提供 ZIP。升级后先应用一次主题。完全退出官方客户端才能关闭调试端口。
+
+### English
+
+Optional Windows sign-in, a themed desktop shortcut, tray controls and recovery after a page reload. The last applied theme is stored separately from previews. Reapply once after upgrading. The ZIP contains the same uncompressed EXE. Fully quit the official client to close the debugging port.
+
+## Codex Glass v0.1.9
 
 预览壁纸后返回列表，刚才点开的壁纸会留在原来的屏幕位置。壁纸库和我的收藏分别记住本次浏览的搜索词、来源筛选和已加载范围。按 Esc 可从工作台返回来源列表，放大时先退出放大。
 

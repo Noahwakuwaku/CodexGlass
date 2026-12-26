@@ -4,13 +4,15 @@
 
 Pick a downloaded Steam Workshop wallpaper, adjust the transparency of the sidebar and composer, then apply the theme to Codex. Reading mode softens the background when you start typing or open a conversation, keeping text and code sharp.
 
-**[Download for Windows x64](https://github.com/Noahwakuwaku/CodexGlass/releases/download/v0.1.9/CodexGlass-0.1.9-win-x64.exe)** · [Offline demo](https://github.com/Noahwakuwaku/CodexGlass/releases/download/v0.1.9/CodexGlass-Preview-0.1.9.html) · [Release notes](https://github.com/Noahwakuwaku/CodexGlass/releases/latest) · [简体中文](README.md)
+**[Download for Windows x64](https://github.com/Noahwakuwaku/CodexGlass/releases/download/v0.2.0/CodexGlass-0.2.0-win-x64.exe)** · [Offline demo](https://github.com/Noahwakuwaku/CodexGlass/releases/download/v0.2.0/CodexGlass-Preview-0.2.0.html) · [Release notes](https://github.com/Noahwakuwaku/CodexGlass/releases/latest) · [简体中文](README.md)
 
 ![Wallpaper Engine video theme in Codex Glass](https://cdn.jsdelivr.net/gh/Noahwakuwaku/CodexGlass@v0.1.8/docs/images/workshop.webp)
 
 *Studio preview using an original video and a simulated Workshop project. [View the image separately](docs/images/workshop.webp).*
 
 ## Apply a Wallpaper Engine theme
+
+For a smaller download, [get the ZIP](https://github.com/Noahwakuwaku/CodexGlass/releases/download/v0.2.0/CodexGlass-0.2.0-win-x64.zip) and extract the same EXE to a stable location before setting up shortcuts.
 
 1. Subscribe to a wallpaper in Steam Workshop and wait for it to download. Choose a **Video** project for motion.
 2. Run the portable EXE. Open 壁纸库 (Library), click 刷新 (Refresh) and choose a wallpaper from 视频 (Videos). Switch between 首页 (Home) and 对话 (Conversation) to preview both states.
@@ -21,6 +23,21 @@ Press **Esc** to return to the wallpaper you just opened. The library and favori
 
 > [!WARNING]
 > Applying a theme opens a local debugging port. Other programs on the computer could use it to read or control the official client. Use only on a trusted personal device. 还原外观 (Restore) removes the theme. **Fully quit the official client to close the port.**
+
+### Keep the theme between sessions
+
+After upgrading to v0.2.0, apply a theme once and open **启动与后台** (Startup and background) in the top right. Only successful applications and synced adjustments update the saved theme. Previewing other wallpapers leaves it intact.
+
+| Goal | Enable |
+| --- | --- |
+| Open Codex directly with the saved theme | 在桌面创建「Codex 主题版」快捷方式 (desktop shortcut) |
+| Start only the tray icon at sign-in | 登录 Windows 时启动 Glass and 登录时只显示托盘图标 |
+| Also open themed Codex at sign-in | Both options above, plus 启动 Glass 时恢复上次应用的主题 and 同时启动 Codex 主题版 |
+| Recover after reloading the same visible window with the studio closed | 关闭工作台后保留托盘 and 窗口刷新后恢复主题 |
+
+Right-click the tray icon to switch wallpapers, pause video, toggle reading mode or restore the original appearance. Double-click to open the studio. **Restore clears the saved theme for automatic recovery.** Disable the corresponding switches before uninstalling. Re-enable shortcuts if you move or replace the EXE.
+
+Windows sign-in, automatic client launch and desktop shortcut creation are opt-in. The official shortcut is unchanged. Glass will never force a running client to restart. If the official client is already running normally, save your work and fully quit it before using the themed shortcut.
 
 ### Supported sources
 
@@ -42,7 +59,7 @@ Press **Esc** to return to the wallpaper you just opened. The library and favori
 <details>
 <summary>Requirements and troubleshooting</summary>
 
-- The Windows x64 EXE includes the .NET runtime. The app is unsigned. Windows may show an unknown publisher warning. [Verify SHA-256](https://github.com/Noahwakuwaku/CodexGlass/releases/download/v0.1.9/SHA256SUMS.txt)
+- The Windows x64 EXE includes the .NET runtime. The app is unsigned. Windows may show an unknown publisher warning. [Verify SHA-256](https://github.com/Noahwakuwaku/CodexGlass/releases/download/v0.2.0/SHA256SUMS.txt)
 - Desktop integration is experimental. Only compatible Microsoft Store versions of the unified `OpenAI.Codex` package are supported. The theme can also appear in Chat and Work. Client updates may change the layout.
 - Open the offline HTML in Chrome or Edge to preview built-in and manually selected files. Steam discovery and desktop integration require the EXE. The interface is in Simplified Chinese.
 - For slower devices try a static image and set 毛玻璃模糊 to 0 px. Video support depends on the host decoder.

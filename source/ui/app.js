@@ -41,8 +41,20 @@ async function api(path,data={}){
  if(!r.ok)throw Error('本地服务不可用，请重新打开 Codex Glass。');
  const v=await r.json();if(v.connected!==undefined)updateStatus(v);if(v.error)throw Error(v.error);return v;
 }
-let confirmed=null,rev=0,debounce=0;
-function detach(){confirmed=null;rev++;clearTimeout(debounce)}
+let confirmed=null,rev=0,debounce=0,trayRevision=0;
+function reflectTray(v,initial=false){
+ if(v.trayRevision==null||(!initial&&v.trayRevision<=trayRevision))return;
+ trayRevision=v.trayRevision;
+ if(!v.applied||v.applied.id!==v.active||busy||debounce)return;
+ const id=v.active;
+ state.profiles[id]={...v.applied.look};
+ if(id===state.id){
+  state.look={...defaults,...v.applied.look};
+  if(!initial){style();verify('check',rev)}
+ }
+ if(!initial)save(true);
+}
+function detach(){confirmed=null;rev++;clearTimeout(debounce);debounce=0}
 function updateStatus(v){
  if(!v.connected||v.active!==active){
   if(confirmed)text('syncState','主题会话已结束，请重新应用');
@@ -50,6 +62,7 @@ function updateStatus(v){
  }
  connected=v.connected;active=v.active;$('connection').classList.toggle('online',connected);$('connection').querySelector('span').textContent=connected?(confirmed&&confirmed===active?'同步已开启':'会话已连接'):'本地预览'}
 async function verify(op,token){
+ debounce=0;
  if(token!==rev||busy||!connected||active!==state.id)return;
  const plan={id:state.id,look:{...state.look}};
  try{
@@ -224,7 +237,7 @@ function view(name,anchor=null){
 $$('nav button').forEach(b=>b.onclick=()=>view(b.id));$('more').onclick=()=>view('gallery');
 function select(p,persist=true){
  const changed=p.id!==state.id;
- clearTimeout(debounce);rev++;text('syncState','');
+ clearTimeout(debounce);debounce=0;rev++;text('syncState','');
  now=p;state.id=p.id;
  state.look={...defaults,...(changed?state.profiles[p.id]:state.look)};
  layout?.stop();layout=null;
@@ -262,7 +275,7 @@ $('expand').onclick=()=>zoom(true);$('exit').onclick=()=>zoom(false);
 function step(n){select(items[(items.indexOf(now)+n+items.length)%items.length])}
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 document.addEventListener('keydown',e=>{
- if($('modal').open||tab!=='studio')return;
+ if($('modal').open||$('preferences').open||tab!=='studio')return;
  if(e.key!=='Escape'&&e.target.matches('input,textarea'))return;
  if(e.key==='Escape'){
   if(document.body.classList.contains('zoom'))zoom(false);
@@ -273,14 +286,15 @@ document.addEventListener('keydown',e=>{
 async function load(op='library'){
  try{
   const data=await api(op);items=[...arts,...data.items];
-  if(op==='library'&&data.state)state=data.state;
+  if(data.desktop)$('startup').hidden=false;
+  if(op==='library'){if(data.state)state=data.state;reflectTray(data,true)}
   const p=items.find(p=>p.id===(data.picked||state.id))||items[0];
   select(p,!!data.picked);if(data.picked)view('studio');else if(tab!=='studio'){view(tab);$('picture').querySelector('video')?.pause()}
   if(op==='refresh')toast('已找到 '+data.items.length+' 个外部素材');
  }catch(e){dialog('读取素材失败',e.message)}
 }
 $('refresh').onclick=()=>load('refresh');$('add').onclick=$('import').onclick=()=>load('pick');
-$('about').onclick=$('connection').onclick=()=>dialog('使用说明 · 0.1.9','从壁纸库选择素材。用 ← → 切换壁纸，Esc 退出放大或返回刚才浏览的位置。工作台模拟深色界面，建议客户端也使用深色主题。阅读模式让空白新对话保持清晰，输入或阅读时模糊。应用一次后，当前壁纸的参数会自动同步。完全退出客户端后需重新应用。\n\n点击「应用到 Codex」前，请先保存工作并完全退出官方客户端。确认后将以本机调试模式打开 ChatGPT，主题作用于当前主窗口，切换 Chat 或 Work 也可能可见。\n\n管理器关闭后主题仍可播放。重新打开管理器可以还原外观。仅完全退出官方客户端才能关闭调试端口。下次从官方图标启动会恢复原样。');
+$('about').onclick=$('connection').onclick=()=>dialog('使用说明 · 0.2.0','从壁纸库选择素材。用 ← → 切换壁纸，Esc 退出放大或返回刚才浏览的位置。工作台模拟深色界面，建议客户端也使用深色主题。阅读模式让空白新对话保持清晰，输入或阅读时模糊。应用一次后，当前壁纸的参数会自动同步。在「启动与后台」中配置主题恢复与桌面快捷方式。关闭工作台后可从托盘再次打开。\n\n点击「应用到 Codex」前，请先保存工作并完全退出官方客户端。确认后将以本机调试模式打开 ChatGPT，主题作用于当前主窗口，切换 Chat 或 Work 也可能可见。\n\n管理器关闭后主题仍可播放。重新打开管理器可以还原外观。仅完全退出官方客户端才能关闭调试端口。下次从官方图标启动会恢复原样。');
 async function apply(op='apply'){
  if(busy)return;
  if(broken){toast('请先选择能正常显示的素材');return}
@@ -301,10 +315,56 @@ async function apply(op='apply'){
  finally{clearTimeout(hint);$('restore').disabled=false;busy=false;$('apply').disabled=false;$('apply').innerHTML=icon('check')+'应用到 Codex'}
 }
 $('apply').onclick=()=>apply();
-$('restore').onclick=async()=>{detach();text('syncState','');try{await api('restore');active=null;updateStatus({connected:true,active:null});dialog('已还原外观','本机调试端口随官方客户端完全退出而关闭。')}catch(e){dialog('还原外观',e.message+'\n\n完全退出 ChatGPT 并从官方图标正常启动，也可恢复外观。')}};
+$('restore').onclick=async()=>{detach();text('syncState','');try{const v=await api('restore');updateStatus({connected:v.connected,active:null});dialog('已停止主题恢复','重新应用一次主题后可继续恢复。完全退出官方客户端才能关闭本机调试端口。')}catch(e){dialog('还原外观',e.message+'\n\n完全退出 ChatGPT 并从官方图标正常启动，也可恢复外观。')}};
+const prefs=$('preferences');
+let approved=false,hasTheme=false;
+const fields=Object.fromEntries($$('#preferences input').map(el=>[el.name,el]));
+function refreshPrefs(){
+ approved=false;
+ text('savePrefs','保存设置');text('prefsError','');
+ fields.silent.disabled=!fields.login.checked;
+ if(!fields.resume.checked)fields.launch.checked=false;
+ fields.launch.disabled=!fields.resume.checked;
+ $('portWarning').hidden=!(fields.launch.checked||fields.shortcut.checked);
+ const hint=!hasTheme?'请先应用一次主题。仅预览的壁纸不会用于恢复。':
+  fields.launch.checked?'启动 Glass 时会尝试打开 Codex 并恢复主题。已正常运行的官方客户端不会被关闭。':
+  fields.resume.checked?'仅恢复已连接的会话。想从桌面直接打开带主题的 Codex，可启用快捷方式。':
+  '启动 Glass 时不恢复。主题版快捷方式仍会使用最后应用的主题。';
+ text('prefsHint',hint+' 移动或更新 EXE 后请重新保存快捷方式设置。');
+}
+prefs.onchange=refreshPrefs;
+$('closePrefs').onclick=$('dismissPrefs').onclick=()=>prefs.close();
+$('startup').onclick=async()=>{
+ try{
+  const v=await api('startup');hasTheme=v.saved;
+  for(const [k,field] of Object.entries(fields))field.checked=v.options[k];
+  refreshPrefs();prefs.showModal();
+ }catch(e){dialog('无法读取启动设置',e.message)}
+};
+$('savePrefs').onclick=async()=>{
+ const options=Object.fromEntries(Object.entries(fields).map(([k,el])=>[k,el.checked]));
+ $('savePrefs').disabled=true;
+ try{
+  const v=await api('configure',{options,consent:approved});
+  if(v.confirm){
+   approved=true;text('savePrefs','确认并启用');
+   text('prefsError','请确认已了解调试端口风险。');return;
+  }
+  prefs.close();toast('启动设置已保存');
+ }catch(e){text('prefsError',e.message)}
+ finally{$('savePrefs').disabled=false}
+};
 select(arts[0],false);load();
-if(document.title?.startsWith("Codex Glass 0.1.9 · "))setTimeout(()=>document.title="Codex Glass 0.1.9",6500);
-setInterval(()=>fetch('alive').then(r=>r.json()).then(updateStatus).catch(()=>{text('saved','连接已断开，请重新打开')}),15000);
-window.addEventListener('pagehide',()=>{if(saveTimer)fetch('api/save',{method:'POST',headers:{'Content-Type':'application/json','X-Glass':'1'},body:JSON.stringify(state),keepalive:true}).catch(()=>{})});
+if(document.title?.startsWith("Codex Glass 0.2.0 · "))setTimeout(()=>document.title="Codex Glass 0.2.0",6500);
+setInterval(()=>fetch('alive').then(r=>r.json()).then(v=>{updateStatus(v);reflectTray(v)}).catch(()=>{text('saved','连接已断开，请重新打开')}),15000);
+window.addEventListener('focus',()=>{
+ if(!$('startup').hidden&&!busy)fetch('alive').then(r=>r.json()).then(v=>{updateStatus(v);reflectTray(v)}).catch(()=>{});
+});
+window.addEventListener('pagehide',()=>{
+ const send=(op,data)=>fetch('api/'+op,{method:'POST',headers:{'Content-Type':'application/json','X-Glass':'1'},body:JSON.stringify(data),keepalive:true}).catch(()=>{});
+ if(saveTimer)send('save',state);
+ if(confirmed===state.id && debounce)send('sync',{id:state.id,look:state.look});
+ send('closed',{});
+});
 
 })();

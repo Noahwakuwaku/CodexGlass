@@ -163,6 +163,21 @@ button:focus:not(:focus-visible){outline:none}
 #autoRead i:after{content:"";position:absolute;top:3px;left:3px;width:10px;height:10px;background:white;border-radius:50%;transition:transform .16s}
 #autoRead[aria-checked=true] i{background:#a996ff}
 #autoRead[aria-checked=true] i:after{transform:translateX(11px);background:#1d1833}
+#preferences{width:min(480px,94vw);max-height:92dvh;overflow:auto}
+.prefsGroup{margin:14px 0;padding:6px 14px;background:#ffffff06;border:1px solid var(--line);border-radius:13px}
+.prefsGroup label{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;padding:10px 0;font-size:13px}
+.prefsGroup label+label{border-top:1px solid var(--line)}
+.prefsGroup label:has(:disabled){opacity:.45;cursor:default}
+.prefsGroup input{appearance:none;background:#525261;border-radius:12px;cursor:inherit;margin:0;flex:0 0 32px;height:19px}
+.prefsGroup input:before{content:"";display:block;background:white;margin:3px;width:13px;height:13px;border-radius:50%}
+.prefsGroup input:checked{background:var(--accent)}
+.prefsGroup input:checked:before{transform:translateX(13px);background:#1d1833}
+#preferences p{font-size:12px;color:#b9b9c8;line-height:1.7;margin:12px 0}
+#preferences #portWarning,#prefsError{font-size:12px;color:#ffcd9f}
+#preferences #portWarning{padding:10px 12px;background:#fbb4640e;border-radius:9px}
+#preferences .primary{flex-shrink:0}
+@media(max-width:1050px){#startup span{display:none}#startup{width:32px;padding:0}}
+@media(max-width:460px){#preferences{padding:15px}.prefsGroup{padding:4px 10px}header .wrap,nav{gap:2px}.brand{font-size:15px}header .divider{display:none}}
 #syncState:not(:empty){font-size:12px;color:#c3b7ff;margin-top:6px}
 @media(prefers-reduced-motion:no-preference){#picture>*{transition:filter .09s ease-out}}
 input[type=range]{-webkit-appearance:none}

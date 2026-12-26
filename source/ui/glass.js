@@ -47,7 +47,7 @@ function bindFit(box,media,mode,onChange){
 async function installGlass(p,picker){
  p={...p,look:{...p.look}};
  const key='__codexGlassLocalV1',prev=window[key];
- if(prev?.revision===8 && prev.id===p.id && prev.live()){prev.adjust(p.look);return 'ok'}
+ if(prev?.revision===9 && prev.id===p.id && prev.live()){prev.adjust(p.look);return 'ok'}
  const url=picker?URL.createObjectURL(picker.files[0]):landscape(p.id);
  const element=document.createElement('div'),media=document.createElement(p.video?'video':'img');
  element.id='cg-wall-v1';element.setAttribute('aria-hidden','true'); element.inert=true;
@@ -89,7 +89,9 @@ async function installGlass(p,picker){
  const adjust=v=>{p.look={...v};glassVars(root,v,null);layout?.set(v.fit);monitor?.refresh()};
  const live=()=>element.isConnected&&style.isConnected&&root.hasAttribute?.('data-cg-v1')!==false;
  const matches=v=>live()&&Object.keys(v).every(k=>v[k]===p.look[k])&&root.style.getPropertyValue('--cg-glass')===v.glass+'px';
- const visibility=()=>{if(p.video){if(document.hidden)media.pause();else media.play().catch(()=>{})}};
+ let paused=false;
+ const visibility=()=>{if(p.video){if(document.hidden||paused)media.pause();else media.play().catch(()=>{})}};
+ const setPaused=value=>{paused=value;visibility();return paused};
  const remove=()=>{
   monitor?.stop();layout?.stop();
   document.removeEventListener('visibilitychange',visibility);element.remove();style.remove();release();
@@ -102,7 +104,7 @@ async function installGlass(p,picker){
  document.head.append(style);document.body.prepend(element);
  document.addEventListener('visibilitychange',visibility);
  layout=bindFit(element,media,p.look.fit);
- window[key]={revision:8,id:p.id,remove,adjust,element,live,matches};
+ window[key]={revision:9,id:p.id,remove,adjust,element,live,matches,setPaused};
  if(typeof MutationObserver!=='undefined')monitor=bindReading(element,()=>p.look);
  if(!(media.getBoundingClientRect().width>0 && getComputedStyle(element).position==='fixed')){remove();throw Error('layout')}
  return 'ok';

@@ -39,7 +39,7 @@ class Shelf {
         var p=Path.Combine(dir,file);
         return File.Exists(p)&&!File.GetAttributes(p).HasFlag(FileAttributes.ReparsePoint)&&new FileInfo(p).Length>0?p:"";
     }
-    static Piece? Project(string dir){
+    internal static Piece? Project(string dir){
         try{
             if(File.GetAttributes(dir).HasFlag(FileAttributes.ReparsePoint))return null;
             var meta=Child(dir,"project.json");

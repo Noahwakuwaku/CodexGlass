@@ -2,7 +2,11 @@
 
 ## Portable Windows release
 
-On Windows x64 use PowerShell 7, the .NET 10 SDK, Node.js 20+ and a connection to NuGet.org. Run `./packaging/release.ps1` from the repository root. The script downloads the Windows runtime packs, publishes a compressed self-contained executable, runs its offline checks, and generates an HTML preview, runtime notices and SHA-256 sums in `out/release-<version>/`. The additional `-NoRestore` switch reuses a matching local restore. Publishing to GitHub is a separate step.
+On Windows x64 use PowerShell 7, the .NET 10 SDK, Node.js 20+ and a connection to NuGet.org. Run `./packaging/release.ps1` from the repository root. The script downloads the Windows runtime packs, publishes a self-contained executable, runs its offline checks, and generates a ZIP, HTML preview, license, runtime notices and SHA-256 sums in `out/release-<version>/`. The ZIP contains the same EXE. Internal bundle compression is disabled to reduce the tray process's private memory. The additional `-NoRestore` switch reuses a matching local restore. Publishing to GitHub is a separate step.
+
+Run the EXE with `--tray-test` to exercise the tray message loop for about ten seconds under an isolated profile. The test reports process CPU time, working set and private bytes for eight idle seconds after warm-up. Redirect standard output to a file for the Windows GUI build. This excludes the workbench, client and video playback. The regular `--self-test` uses a simulated client and creates test shortcuts only in its temporary folder.
+
+For a live test on a trusted Windows account, apply a built-in theme and preview another without applying it. Enable the themed shortcut, exit the client completely, and verify the shortcut restores the applied theme. Check the tray controls, refresh the same visible window and then restore the original appearance. Verify the theme stays removed after another reload. Test sign-in separately with and without automatic client launch. Disable both shortcuts before removing the executable. Fully quit the official client to close the debugging port.
 
 Run `node source/tests/screenshots.cjs` with Playwright and Chromium to recreate the README previews. The test records a short WebM from the built-in artwork and loads it through a simulated Workshop entry. No personal wallpapers or account data are used.
 
@@ -37,6 +41,8 @@ The optional browser tests require Playwright and Chromium. Set CHROME to an ins
 Run `node source/tests/composer.cjs` to check toolbar coverage and multiline layout at three widths. With `COMPARE_017=1` and the v0.1.7 tag available, it also captures the previous behavior and the in-place upgrade in `out/`.
 
 Run `node source/tests/gallery.cjs` to check scroll restoration in a 448-item fixture, including independent search and filter settings, favorites, expanded previews and window resizing.
+
+Run `node source/tests/startup.cjs` to check the startup settings, consent, cancellation and tray updates with a simulated service at five window sizes.
 
 ## Optional legacy first-run MSI
 

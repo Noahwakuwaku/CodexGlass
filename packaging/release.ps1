@@ -9,7 +9,7 @@ try {
     $stage=Join-Path $PWD 'out/single-file'
     New-Item -ItemType Directory -Force -Path $out,$stage | Out-Null
     $options=@('-r','win-x64','-p:GlassMajor=10','-p:SelfContained=true',
-        '-p:PublishSingleFile=true','-p:EnableCompressionInSingleFile=true',
+        '-p:PublishSingleFile=true','-p:EnableCompressionInSingleFile=false',
         '-p:IncludeNativeLibrariesForSelfExtract=true')
     if (!$NoRestore) {
         dotnet restore source/Glass.csproj --configfile source/NuGet.Config --source https://api.nuget.org/v3/index.json @options
@@ -43,7 +43,11 @@ try {
         }
     }
     [IO.File]::WriteAllLines("$out/$notices",[string[]]$terms,[Text.UTF8Encoding]::new($false))
-    $hashes=foreach ($name in @($exe,$html,$notices)) {
+    Copy-Item -LiteralPath 'LICENSE' -Destination "$out/LICENSE.txt"
+    # Compress the download instead of inflating the runtime into private memory on every launch.
+    $zip="CodexGlass-$version-win-x64.zip"
+    Compress-Archive -LiteralPath "$out/$exe","$out/LICENSE.txt","$out/$notices" -DestinationPath "$out/$zip" -Force
+    $hashes=foreach ($name in @($exe,$zip,$html,$notices,'LICENSE.txt')) {
         (Get-FileHash -LiteralPath "$out/$name" -Algorithm SHA256).Hash.ToLowerInvariant()+'  '+$name
     }
     Set-Content -LiteralPath "$out/SHA256SUMS.txt" -Value $hashes -Encoding ascii

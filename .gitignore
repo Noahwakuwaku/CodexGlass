@@ -21,3 +21,5 @@ __pycache__/
 settings.json
 session.json
 imports.json
+startup.json
+applied.json

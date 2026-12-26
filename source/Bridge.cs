@@ -8,12 +8,13 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
 
-record Session(int Pid,long Started,int Port,string Exe,string? Active);
-sealed class Bridge {
-    static readonly string SessionFile=Path.Combine(Shelf.Home,"session.json");
+record Session(int Pid,long Started,int Port,string Exe,string? Active,string? TargetId=null);
+sealed class Bridge : IThemeClient {
+    readonly Profile profile;
     static readonly JsonSerializerOptions Json=new(JsonSerializerDefaults.Web);
     Session? session;
-    public Bridge(){try{session=JsonSerializer.Deserialize<Session>(File.ReadAllText(SessionFile));}catch{}}
+    public Bridge(Profile profile){this.profile=profile;session=profile.Read<Session>("session.json");}
+    public string? TargetId=>session?.TargetId;
     public string? Active=>Alive?session?.Active:null;
     internal static string Official(){
         using var db=Registry.CurrentUser.OpenSubKey(@"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages");
@@ -52,7 +53,12 @@ sealed class Bridge {
             }catch{return false;}
         }
     }
-    void Save()=>File.WriteAllText(SessionFile,JsonSerializer.Serialize(session));
+    void Save()=>profile.Write("session.json",session);
+    public void Activate(){
+        if(!Alive)return;
+        using var process=Process.GetProcessById(session!.Pid);
+        if(process.StartTime.ToFileTimeUtc()==session.Started)WindowBrand.BringForward(process.MainWindowHandle);
+    }
     public async Task Open(){
         string exe=Official();
         if(Process.GetProcessesByName("ChatGPT").Any(p=>{try{return string.Equals(p.MainModule?.FileName,exe,StringComparison.OrdinalIgnoreCase);}catch{return true;}}))
@@ -69,7 +75,7 @@ sealed class Bridge {
         throw new Exception("无法验证官方进程和本机调试连接，主题未应用。请完全退出刚启动的客户端再正常打开。");
     }
     static readonly string Probe=Assets.Read("window.js");
-    async Task<Tab> Target(bool quick=false){
+    async Task<Tab> Target(bool quick=false,string? only=null){
         if(!Alive)throw new Exception("W08  主题会话已结束。请通过管理器重新启动客户端。");
         int port=session!.Port;
         using var http=new HttpClient(new HttpClientHandler{UseProxy=false,AllowAutoRedirect=false}){Timeout=TimeSpan.FromSeconds(3),MaxResponseContentBufferSize=1024*1024};
@@ -93,6 +99,7 @@ sealed class Bridge {
                         if(!Field(obj,"url").StartsWith("app://-/",StringComparison.Ordinal))continue;
                         next.Trusted++;
                         string id=Field(obj,"id");
+                        if(only!=null&&id!=only)continue;
                         if(!Regex.IsMatch(id,@"\A[a-fA-F0-9-]{12,64}\z")||!Alive){next.Failed++;continue;}
                         Tab? t=new Tab();
                         try{
@@ -130,9 +137,9 @@ sealed class Bridge {
     // Never launch a client or create a wallpaper from a slider update.
     public async Task<bool> Synced(Plan p,bool adjust){
         if(Active!=p.Id)return false;
-        using var t=await Target(true);
+        using var t=await Target(true,TargetId);
         var json=JsonSerializer.Serialize(new {id=p.Id,look=p.Look,adjust},Json);
-        var result=await t.Eval("((p)=>{const g=window.__codexGlassLocalV1;if(!location.href.startsWith('app://-/')||g?.revision!==8||g.id!==p.id||!g.live())return false;if(p.adjust)g.adjust(p.look);return g.matches(p.look)})("+json+")");
+        var result=await t.Eval("((p)=>{const g=window.__codexGlassLocalV1;if(!location.href.startsWith('app://-/')||g?.revision!==9||g.id!==p.id||!g.live())return false;if(p.adjust)g.adjust(p.look);return g.matches(p.look)})("+json+")");
         return result.ValueKind==JsonValueKind.True && Alive;
     }
     public async Task<JsonElement> Stats(){
@@ -141,14 +148,19 @@ sealed class Bridge {
         if(data.ValueKind!=JsonValueKind.Object)throw new Exception("当前主窗口未检测到视频主题。");
         return data.Clone();
     }
+    public async Task SetPaused(bool paused){
+        using var t=await Target(true,TargetId);
+        var ok=await t.Eval("window.__codexGlassLocalV1?.setPaused("+ (paused?"true":"false") +")");
+        if(ok.ValueKind!=(paused?JsonValueKind.True:JsonValueKind.False))throw new Exception("请重新应用视频主题。");
+    }
     public async Task Restore(){
-        using var t=await Target();
+        using var t=await Target(true,TargetId);
         var ok=await t.Eval("window.__codexGlassLocalV1?.remove()===true");
         if(ok.ValueKind!=JsonValueKind.True)throw new Exception("当前窗口没有检测到主题。完全退出并正常打开 ChatGPT 可恢复所有窗口。");
-        session=session! with{Active=null};Save();
+        session=session! with{Active=null,TargetId=null};Save();
     }
-    public async Task<string> Apply(Plan p,Piece? piece){
-        using var t=await Target();
+    public async Task<string> Apply(Plan p,Piece? piece,string? only=null){
+        using var t=await Target(only!=null,only);
         string data=JsonSerializer.Serialize(new {id=p.Id,look=p.Look,video=piece?.Kind=="video"},Json);
         var script="(async (pick)=>{if(!location.href.startsWith('app://-/'))throw Error();"+Assets.Read("art.js")+"\n"+Assets.Read("glass.js")+"\nreturn await installGlass("+data+",pick);})";
         JsonElement res;
@@ -163,11 +175,24 @@ sealed class Bridge {
         }
         var result=res.GetString()??"";
         if(result!="ok")throw new Exception("客户端未确认壁纸显示。请确认当前页面或更换可解码的素材。");
-        session=session! with{Active=p.Id};Save();return result;
+        session=session! with{Active=p.Id,TargetId=t.Id};Save();return result;
+    }
+    public async Task Watch(string id,Func<Task> loaded,CancellationToken stop){
+        if(!Alive || TargetId!=id || !Regex.IsMatch(id,@"\A[a-fA-F0-9-]{12,64}\z"))return;
+        using var t=new Tab();
+        t.BeginProbe(stop);
+        await t.Connect(session!.Port,id);
+        await t.Send("Page.enable",new{});
+        while(await t.Loaded(stop)){
+            await Task.Delay(300,stop);
+            if(!Alive || TargetId!=id)return;
+            await loaded();
+        }
     }
 }
 sealed class Tab:IDisposable {
     readonly ClientWebSocket ws=new();
+    public string Id {get;private set;}="";
     CancellationTokenSource timer=new(TimeSpan.FromSeconds(22));int seq;
     public void BeginProbe(CancellationToken limit){
         timer.Dispose();
@@ -182,8 +207,28 @@ sealed class Tab:IDisposable {
         timer=new CancellationTokenSource(TimeSpan.FromSeconds(22));
     }
     public Task Connect(int port,string id){
+        Id=id;
         ws.Options.Proxy=null;
+        ws.Options.KeepAliveInterval=Timeout.InfiniteTimeSpan;
         return ws.ConnectAsync(new Uri("ws://127.0.0.1:"+port+"/devtools/page/"+id),timer.Token);
+    }
+    // Only a top-level page load matters. Ignore frame traffic, including large messages.
+    readonly byte[] eventBytes=new byte[2048];
+    public async Task<bool> Loaded(CancellationToken stop){
+        for(;;){
+            int size=0;
+            bool large=false;
+            WebSocketReceiveResult frame;
+            do{
+                frame=await ws.ReceiveAsync(new ArraySegment<byte>(eventBytes,size,eventBytes.Length-size),stop);
+                if(frame.MessageType==WebSocketMessageType.Close)return false;
+                size+=frame.Count;
+                if(size==eventBytes.Length){size=0;large=true;}
+            }while(!frame.EndOfMessage);
+            if(large)continue;
+            using var doc=JsonDocument.Parse(eventBytes.AsMemory(0,size));
+            if(doc.RootElement.TryGetProperty("method",out var name)&&name.ValueEquals("Page.loadEventFired"))return true;
+        }
     }
     public static JsonElement Value(JsonElement r){
         if(r.TryGetProperty("exceptionDetails",out _)||!r.GetProperty("result").TryGetProperty("value",out var val))throw new Exception("客户端未能加载样式或媒体。请检查素材格式与客户端版本。");
